@@ -24,6 +24,20 @@ public class Grid : MonoBehaviour
     [SerializeField] private float startHeightOffset = 0.5f;
     [SerializeField] private GridObject startingOccupant;
 
+    [Header("Sąsiednie siatki (przejścia między Gridami)")]
+    [SerializeField] private Grid gridUp;    // kierunek +Y
+    [SerializeField] private Grid gridDown;  // kierunek -Y
+    [SerializeField] private Grid gridRight; // kierunek +X
+    [SerializeField] private Grid gridLeft;  // kierunek -X
+
+    public Grid GetNeighborGrid(int dx, int dy)
+    {
+        if (dy > 0) return gridUp;
+        if (dy < 0) return gridDown;
+        if (dx > 0) return gridRight;
+        if (dx < 0) return gridLeft;
+        return null;
+    }
     private const float BasePlaneSize = 10f; // Standardowy Plane w Unity ma 10x10 jednostek przy skali 1
 
     private GridCell[,] _cells;
@@ -58,7 +72,7 @@ public class Grid : MonoBehaviour
         ClampStartCoord();
     }
 
-    private void Start()
+    protected virtual void Start()
     {
         if (startingOccupant != null)
         {
@@ -220,9 +234,30 @@ public class Grid : MonoBehaviour
 
         return PlaceOccupantAt(occupant, targetX, targetY, snapToCellCenter, yOffset);
     }
+    public void CollectEditorObjects(List<GridObject> results)
+    {
+        if (results == null)
+            return;
 
+        results.Clear();
+        GetComponentsInChildren(includeInactive: true, results);
+
+        GridObject[] allInScene = FindObjectsByType<GridObject>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        for (int i = 0; i < allInScene.Length; i++)
+        {
+            GridObject obj = allInScene[i];
+            if (obj == null || results.Contains(obj))
+                continue;
+
+            if (obj.TargetGrid == this || obj.CurrentGrid == this)
+            {
+                results.Add(obj);
+            }
+        }
+    }
     public IReadOnlyList<GridObject> GetOccupantsAt(int x, int y)
     {
         return IsValidCoord(x, y) ? _cells[x, y].Occupants : null;
     }
+
 }
