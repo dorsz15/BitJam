@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class GridObject : MonoBehaviour
@@ -13,12 +14,16 @@ public class GridObject : MonoBehaviour
     [SerializeField] private float heightOffset = 0.5f;
     [SerializeField] private float moveDuration = 0.15f;
 
+    [Header("Zajmowane pola (względem głównej komórki)")]
+    [SerializeField] private List<Vector2Int> occupiedOffsets = new List<Vector2Int>();
+
     private Coroutine _moveRoutine;
 
     public virtual bool IsPlayer => false;
     public virtual bool BlocksMovement => blocksMovement;
     public Grid TargetGrid => targetGrid;
     public float HeightOffset => heightOffset;
+    public IReadOnlyList<Vector2Int> OccupiedOffsets => occupiedOffsets;
 
     public GridCell CurrentCell { get; private set; }
     public Grid CurrentGrid { get; private set; }
@@ -58,6 +63,28 @@ public class GridObject : MonoBehaviour
     {
     }
 
+    public void GetOccupiedCoords(int anchorX, int anchorY, List<Vector2Int> results)
+    {
+        if (results == null)
+            return;
+
+        results.Clear();
+        Vector2Int anchor = new Vector2Int(anchorX, anchorY);
+        results.Add(anchor);
+
+        if (occupiedOffsets == null)
+            return;
+
+        for (int i = 0; i < occupiedOffsets.Count; i++)
+        {
+            Vector2Int coord = new Vector2Int(anchorX + occupiedOffsets[i].x, anchorY + occupiedOffsets[i].y);
+            if (!results.Contains(coord))
+            {
+                results.Add(coord);
+            }
+        }
+    }
+
     public bool TryMoveBy(int dx, int dy)
     {
         Grid activeGrid = CurrentGrid != null ? CurrentGrid : targetGrid;
@@ -76,8 +103,7 @@ public class GridObject : MonoBehaviour
             return false;
         }
 
-        GridCell targetCell = activeGrid.GetCell(targetX, targetY);
-        if (targetCell == null || targetCell.BlocksMovement)
+        if (!activeGrid.CanOccupyAt(this, targetX, targetY, checkBlocking: true))
             return false;
 
         Vector3 destination = activeGrid.GetCellWorldCenter(targetX, targetY, heightOffset);
@@ -123,8 +149,7 @@ public class GridObject : MonoBehaviour
         if (!nextGrid.IsValidCoord(nextX, nextY))
             return false;
 
-        GridCell nextCell = nextGrid.GetCell(nextX, nextY);
-        if (nextCell == null || nextCell.BlocksMovement)
+        if (!nextGrid.CanOccupyAt(this, nextX, nextY, checkBlocking: true))
             return false;
 
         Vector3 destination = nextGrid.GetCellWorldCenter(nextX, nextY, heightOffset);
@@ -166,6 +191,20 @@ public class GridObject : MonoBehaviour
 
         transform.position = destination;
         _moveRoutine = null;
+    }
+    public void SetOccupiedOffsets(IEnumerable<Vector2Int> offsets)
+    {
+        occupiedOffsets.Clear();
+        if (offsets == null)
+            return;
+
+        foreach (Vector2Int offset in offsets)
+        {
+            if (offset != Vector2Int.zero && !occupiedOffsets.Contains(offset))
+            {
+                occupiedOffsets.Add(offset);
+            }
+        }
     }
 
 #if UNITY_EDITOR
