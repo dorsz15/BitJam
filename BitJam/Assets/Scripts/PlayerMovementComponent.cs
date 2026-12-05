@@ -1,29 +1,29 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-[RequireComponent(typeof(GridObject))]
+[RequireComponent(typeof(Player))]
 public class GridPlayerMover : MonoBehaviour
 {
-    private GridObject _occupant;
+    private Player _player;
 
     private void Awake()
     {
-        _occupant = GetComponent<GridObject>();
+        _player = GetComponent<Player>();
     }
 
     private void Update()
     {
         Keyboard keyboard = Keyboard.current;
-        if (keyboard == null)
+        if (keyboard == null || _player == null)
             return;
 
         if (keyboard.wKey.wasPressedThisFrame || keyboard.upArrowKey.wasPressedThisFrame)
-            _occupant.TryMoveBy(0, 1);
+            _player.TryMoveBy(0, 1);
         else if (keyboard.sKey.wasPressedThisFrame || keyboard.downArrowKey.wasPressedThisFrame)
-            _occupant.TryMoveBy(0, -1);
+            _player.TryMoveBy(0, -1);
         else if (keyboard.dKey.wasPressedThisFrame || keyboard.rightArrowKey.wasPressedThisFrame)
-            _occupant.TryMoveBy(1, 0);
+            _player.TryMoveBy(1, 0);
         else if (keyboard.aKey.wasPressedThisFrame || keyboard.leftArrowKey.wasPressedThisFrame)
-            _occupant.TryMoveBy(-1, 0);
+            _player.TryMoveBy(-1, 0);
     }
 }

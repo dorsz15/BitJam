@@ -4,24 +4,26 @@ using UnityEngine;
 public class GridObject : MonoBehaviour
 {
     [Header("Typ obiektu")]
-    [SerializeField] private bool isPlayer = false;
     [SerializeField] private bool blocksMovement = false;
 
     [Header("Pozycjonowanie i ruch")]
     [SerializeField] private Grid targetGrid;
     [SerializeField] private bool useGridStartPosition = true;
     [SerializeField] private bool snapOnStart = true;
-    [SerializeField] private float heightOffset = 0.5f; // np. połowa wysokości kostki/postaci
-    [SerializeField] private float moveDuration = 0.15f; // 0 = natychmiastowy skok
+    [SerializeField] private float heightOffset = 0.5f;
+    [SerializeField] private float moveDuration = 0.15f;
 
     private Coroutine _moveRoutine;
 
-    public bool IsPlayer => isPlayer;
-    public bool BlocksMovement => blocksMovement;
-    public Grid Grid => targetGrid;
-    public GridCell CurrentCell { get; private set; }
+    public virtual bool IsPlayer => false;
+    public virtual bool BlocksMovement => blocksMovement;
+    public Grid TargetGrid => targetGrid;
+    public float HeightOffset => heightOffset;
 
-    private void Start()
+    public GridCell CurrentCell { get; private set; }
+    public Grid CurrentGrid { get; private set; }
+
+    protected virtual IEnumerator Start()
     {
         if (targetGrid == null)
         {
@@ -29,7 +31,7 @@ public class GridObject : MonoBehaviour
         }
 
         if (targetGrid == null)
-            return;
+            yield break;
 
         if (useGridStartPosition)
         {
@@ -44,32 +46,98 @@ public class GridObject : MonoBehaviour
     public void SetCurrentCell(GridCell cell, Grid grid)
     {
         CurrentCell = cell;
-        targetGrid = grid;
+        CurrentGrid = grid;
+        if (grid != null)
+        {
+            targetGrid = grid;
+        }
+        OnCellChanged();
     }
 
-    /// <summary>
-    /// Przesuwa obiekt o (dx, dy) komórek po siatce.
-    /// </summary>
+    protected virtual void OnCellChanged()
+    {
+    }
+
     public bool TryMoveBy(int dx, int dy)
     {
-        if (targetGrid == null || CurrentCell == null)
+        Grid activeGrid = CurrentGrid != null ? CurrentGrid : targetGrid;
+        if (activeGrid == null || CurrentCell == null)
             return false;
 
         int targetX = CurrentCell.X + dx;
         int targetY = CurrentCell.Y + dy;
 
-        if (!targetGrid.IsValidCoord(targetX, targetY))
+        if (!activeGrid.IsValidCoord(targetX, targetY))
+        {
+            if (IsPlayer)
+            {
+                return TryTeleportToNeighborGrid(activeGrid, targetX, targetY, dx, dy);
+            }
+            return false;
+        }
+
+        GridCell targetCell = activeGrid.GetCell(targetX, targetY);
+        if (targetCell == null || targetCell.BlocksMovement)
             return false;
 
-        GridCell targetCell = targetGrid.GetCell(targetX, targetY);
-        if (targetCell.BlocksMovement)
+        Vector3 destination = activeGrid.GetCellWorldCenter(targetX, targetY, heightOffset);
+
+        activeGrid.PlaceOccupantAt(this, targetX, targetY, snapToCellCenter: false, yOffset: heightOffset);
+
+        StartMoveTo(destination);
+        return true;
+    }
+
+    private bool TryTeleportToNeighborGrid(Grid currentGrid, int targetX, int targetY, int dx, int dy)
+    {
+        Grid nextGrid = currentGrid.GetNeighborGrid(dx, dy);
+        if (nextGrid == null)
             return false;
 
-        Vector3 destination = targetGrid.GetCellWorldCenter(targetX, targetY, heightOffset);
+        nextGrid.EnsureInitialized();
 
-        // Aktualizujemy rezerwację pola od razu, żeby inne obiekty widziały zajętość
-        targetGrid.PlaceOccupantAt(this, targetX, targetY, snapToCellCenter: false, yOffset: heightOffset);
+        int nextX = targetX;
+        int nextY = targetY;
 
+        if (targetX >= currentGrid.Columns)
+        {
+            nextX = targetX - currentGrid.Columns;
+        }
+        else if (targetX < 0)
+        {
+            nextX = nextGrid.Columns + targetX;
+        }
+
+        if (targetY >= currentGrid.Rows)
+        {
+            nextY = targetY - currentGrid.Rows;
+        }
+        else if (targetY < 0)
+        {
+            nextY = nextGrid.Rows + targetY;
+        }
+
+        nextX = Mathf.Clamp(nextX, 0, Mathf.Max(0, nextGrid.Columns - 1));
+        nextY = Mathf.Clamp(nextY, 0, Mathf.Max(0, nextGrid.Rows - 1));
+
+        if (!nextGrid.IsValidCoord(nextX, nextY))
+            return false;
+
+        GridCell nextCell = nextGrid.GetCell(nextX, nextY);
+        if (nextCell == null || nextCell.BlocksMovement)
+            return false;
+
+        Vector3 destination = nextGrid.GetCellWorldCenter(nextX, nextY, heightOffset);
+
+        if (!nextGrid.PlaceOccupantAt(this, nextX, nextY, snapToCellCenter: false, yOffset: heightOffset))
+            return false;
+
+        StartMoveTo(destination);
+        return true;
+    }
+
+    private void StartMoveTo(Vector3 destination)
+    {
         if (_moveRoutine != null)
             StopCoroutine(_moveRoutine);
 
@@ -81,8 +149,6 @@ public class GridObject : MonoBehaviour
         {
             _moveRoutine = StartCoroutine(SmoothMoveTo(destination, moveDuration));
         }
-
-        return true;
     }
 
     private IEnumerator SmoothMoveTo(Vector3 destination, float duration)
@@ -101,4 +167,15 @@ public class GridObject : MonoBehaviour
         transform.position = destination;
         _moveRoutine = null;
     }
+
+#if UNITY_EDITOR
+    protected virtual void Reset()
+    {
+    }
+
+    protected void SetBlocksMovementEditor(bool value)
+    {
+        blocksMovement = value;
+    }
+#endif
 }

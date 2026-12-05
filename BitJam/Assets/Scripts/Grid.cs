@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -23,23 +24,35 @@ public class Grid : MonoBehaviour
     [SerializeField] private float startHeightOffset = 0.5f;
     [SerializeField] private GridObject startingOccupant;
 
-    [Header("Wizualizacja (Gizmos)")]
-    [SerializeField] private Color startCellColor = new Color(0.1f, 0.75f, 1f, 0.55f);
-    [SerializeField] private bool drawGizmos = true;
-    [SerializeField] private Color gridLineColor = new Color(0.2f, 0.9f, 0.4f, 0.85f);
-    [SerializeField] private Color occupiedCellColor = new Color(1f, 0.35f, 0.2f, 0.35f);
+    [Header("Sąsiednie siatki (przejścia między Gridami)")]
+    [SerializeField] private Grid gridUp;    // kierunek +Y
+    [SerializeField] private Grid gridDown;  // kierunek -Y
+    [SerializeField] private Grid gridRight; // kierunek +X
+    [SerializeField] private Grid gridLeft;  // kierunek -X
 
+    public Grid GetNeighborGrid(int dx, int dy)
+    {
+        if (dy > 0) return gridUp;
+        if (dy < 0) return gridDown;
+        if (dx > 0) return gridRight;
+        if (dx < 0) return gridLeft;
+        return null;
+    }
     private const float BasePlaneSize = 10f; // Standardowy Plane w Unity ma 10x10 jednostek przy skali 1
 
     private GridCell[,] _cells;
     private float _computedCellWidth;
     private float _computedCellHeight;
-    private Vector3 _originWorld; // Lewy-dolny róg (min X, min Z) siatki w świecie
+    private Vector3 _originWorld;
+
+    public event Action OnGridRebuilt;
 
     public int Columns => gridColumns;
     public int Rows => gridRows;
     public float CellWidth => _computedCellWidth;
     public float CellHeight => _computedCellHeight;
+    public Vector3 OriginWorld => _originWorld;
+
     public Vector2Int StartCoord
     {
         get => new Vector2Int(startX, startY);
@@ -52,12 +65,14 @@ public class Grid : MonoBehaviour
 
     public Vector3 StartPosition => GetCellWorldCenter(startX, startY, startHeightOffset);
     public GridCell StartCell => GetCell(startX, startY);
+
     private void Awake()
     {
         RebuildGrid();
         ClampStartCoord();
     }
-    private void Start()
+
+    protected virtual void Start()
     {
         if (startingOccupant != null)
         {
@@ -77,19 +92,21 @@ public class Grid : MonoBehaviour
         ClampStartCoord();
     }
 #endif
-    private void ClampStartCoord()
+
+    public void ClampStartCoord()
     {
         startX = Mathf.Clamp(startX, 0, Mathf.Max(0, gridColumns - 1));
         startY = Mathf.Clamp(startY, 0, Mathf.Max(0, gridRows - 1));
     }
-    public bool PlaceOccupantAtStart(GridObject occupant, bool snapToCellCenter = true, float yOffset = 0f)
-    {
-        if (_cells == null)
-            RebuildGrid();
 
-        ClampStartCoord();
-        return PlaceOccupantAt(occupant, startX, startY, snapToCellCenter, yOffset);
+    public void EnsureInitialized()
+    {
+        if (_cells == null || _cells.GetLength(0) != gridColumns || _cells.GetLength(1) != gridRows)
+        {
+            RebuildGrid();
+        }
     }
+
     /// <summary>
     /// Buduje lub przelicza siatkę na podstawie aktualnych wymiarów Plane.
     /// </summary>
@@ -114,7 +131,6 @@ public class Grid : MonoBehaviour
             gridRows = Mathf.Max(1, Mathf.FloorToInt(worldDepth / _computedCellHeight));
         }
 
-        // Środek Plane w przestrzeni świata
         Vector3 center = transform.position;
         Vector3 right = transform.right;
         Vector3 forward = transform.forward;
@@ -122,7 +138,6 @@ public class Grid : MonoBehaviour
         float halfWidth = (gridColumns * _computedCellWidth) * 0.5f;
         float halfDepth = (gridRows * _computedCellHeight) * 0.5f;
 
-        // Punkt startowy (kolumna 0, wiersz 0) w lokalnych osiach right/forward Plane
         _originWorld = center - right * halfWidth - forward * halfDepth;
 
         _cells = new GridCell[gridColumns, gridRows];
@@ -134,6 +149,8 @@ public class Grid : MonoBehaviour
                 _cells[x, y] = new GridCell(x, y, cellCenter);
             }
         }
+
+        OnGridRebuilt?.Invoke();
     }
 
     public bool IsValidCoord(int x, int y)
@@ -146,25 +163,16 @@ public class Grid : MonoBehaviour
         return IsValidCoord(x, y) ? _cells[x, y] : null;
     }
 
-    /// <summary>
-    /// Zwraca środek pola (x, y) w przestrzeni świata.
-    /// </summary>
     public Vector3 GetCellWorldCenter(int x, int y, float yOffset = 0f)
     {
-        Vector3 right = transform.right;
-        Vector3 forward = transform.forward;
-
         Vector3 offset =
-            right * ((x + 0.5f) * _computedCellWidth) +
-            forward * ((y + 0.5f) * _computedCellHeight) +
+            transform.right * ((x + 0.5f) * _computedCellWidth) +
+            transform.forward * ((y + 0.5f) * _computedCellHeight) +
             transform.up * yOffset;
 
         return _originWorld + offset;
     }
 
-    /// <summary>
-    /// Konwertuje pozycję w świecie na współrzędne siatki (x, y).
-    /// </summary>
     public bool WorldToGrid(Vector3 worldPosition, out int x, out int y)
     {
         if (_cells == null || _computedCellWidth <= 0f || _computedCellHeight <= 0f)
@@ -180,9 +188,13 @@ public class Grid : MonoBehaviour
         return IsValidCoord(x, y);
     }
 
-    /// <summary>
-    /// Przypisuje obiekt do pola (x, y) i opcjonalnie ustawia jego pozycję na środku pola.
-    /// </summary>
+    public bool PlaceOccupantAtStart(GridObject occupant, bool snapToCellCenter = true, float yOffset = 0f)
+    {
+        EnsureInitialized();
+        ClampStartCoord();
+        return PlaceOccupantAt(occupant, startX, startY, snapToCellCenter, yOffset);
+    }
+
     public bool PlaceOccupantAt(GridObject occupant, int x, int y, bool snapToCellCenter = true, float yOffset = 0f)
     {
         if (occupant == null || !IsValidCoord(x, y))
@@ -205,9 +217,6 @@ public class Grid : MonoBehaviour
         return true;
     }
 
-    /// <summary>
-    /// Przesuwa obiekt o wektor (dx, dy) względem bieżącego pola.
-    /// </summary>
     public bool MoveOccupantBy(GridObject occupant, int dx, int dy, bool snapToCellCenter = true, float yOffset = 0f)
     {
         if (occupant == null || occupant.CurrentCell == null)
@@ -225,121 +234,30 @@ public class Grid : MonoBehaviour
 
         return PlaceOccupantAt(occupant, targetX, targetY, snapToCellCenter, yOffset);
     }
+    public void CollectEditorObjects(List<GridObject> results)
+    {
+        if (results == null)
+            return;
 
+        results.Clear();
+        GetComponentsInChildren(includeInactive: true, results);
+
+        GridObject[] allInScene = FindObjectsByType<GridObject>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        for (int i = 0; i < allInScene.Length; i++)
+        {
+            GridObject obj = allInScene[i];
+            if (obj == null || results.Contains(obj))
+                continue;
+
+            if (obj.TargetGrid == this || obj.CurrentGrid == this)
+            {
+                results.Add(obj);
+            }
+        }
+    }
     public IReadOnlyList<GridObject> GetOccupantsAt(int x, int y)
     {
         return IsValidCoord(x, y) ? _cells[x, y].Occupants : null;
     }
 
-    private void OnDrawGizmos()
-    {
-        if (!drawGizmos)
-            return;
-
-        if (_cells == null || _cells.GetLength(0) != gridColumns || _cells.GetLength(1) != gridRows)
-        {
-            RebuildGrid();
-        }
-
-        if (_cells == null)
-            return;
-
-        ClampStartCoord();
-
-        Vector3 right = transform.right;
-        Vector3 forward = transform.forward;
-        Vector3 upOffset = transform.up * 0.02f;
-
-        for (int x = 0; x < gridColumns; x++)
-        {
-            for (int y = 0; y < gridRows; y++)
-            {
-                GridCell cell = _cells[x, y];
-                Vector3 cellOrigin = _originWorld + right * (x * _computedCellWidth) + forward * (y * _computedCellHeight) + upOffset;
-
-                Vector3 p0 = cellOrigin;
-                Vector3 p1 = cellOrigin + right * _computedCellWidth;
-                Vector3 p2 = cellOrigin + right * _computedCellWidth + forward * _computedCellHeight;
-                Vector3 p3 = cellOrigin + forward * _computedCellHeight;
-                Vector3 center = (p0 + p2) * 0.5f;
-
-                if (x == startX && y == startY)
-                {
-                    Gizmos.color = startCellColor;
-                    Vector3 startSize = new Vector3(_computedCellWidth * 0.9f, 0.04f, _computedCellHeight * 0.9f);
-                    Gizmos.DrawCube(center, startSize);
-                }
-                else if (cell.HasAnyOccupant)
-                {
-                    Gizmos.color = occupiedCellColor;
-                    Vector3 size = new Vector3(_computedCellWidth * 0.9f, 0.02f, _computedCellHeight * 0.9f);
-                    Gizmos.DrawCube(center, size);
-                }
-
-                Gizmos.color = gridLineColor;
-                Gizmos.DrawLine(p0, p1);
-                Gizmos.DrawLine(p1, p2);
-                Gizmos.DrawLine(p2, p3);
-                Gizmos.DrawLine(p3, p0);
-            }
-        }
-    }
-}
-
-[System.Serializable]
-public class GridCell
-{
-    public int X { get; }
-    public int Y { get; }
-    public Vector3 WorldCenter { get; }
-
-    private readonly List<GridObject> _occupants = new List<GridObject>();
-    public IReadOnlyList<GridObject> Occupants => _occupants;
-
-    public bool HasAnyOccupant => _occupants.Count > 0;
-    public bool HasPlayer
-    {
-        get
-        {
-            for (int i = 0; i < _occupants.Count; i++)
-            {
-                if (_occupants[i] != null && _occupants[i].IsPlayer)
-                    return true;
-            }
-            return false;
-        }
-    }
-
-    public bool BlocksMovement
-    {
-        get
-        {
-            for (int i = 0; i < _occupants.Count; i++)
-            {
-                if (_occupants[i] != null && _occupants[i].BlocksMovement)
-                    return true;
-            }
-            return false;
-        }
-    }
-
-    public GridCell(int x, int y, Vector3 worldCenter)
-    {
-        X = x;
-        Y = y;
-        WorldCenter = worldCenter;
-    }
-
-    public void Add(GridObject occupant)
-    {
-        if (occupant != null && !_occupants.Contains(occupant))
-        {
-            _occupants.Add(occupant);
-        }
-    }
-
-    public void Remove(GridObject occupant)
-    {
-        _occupants.Remove(occupant);
-    }
 }
