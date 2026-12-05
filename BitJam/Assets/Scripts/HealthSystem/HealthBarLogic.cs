@@ -71,7 +71,6 @@ namespace Game.HealthSystem
         public void HealType(DamageType type, float amount, bool allowLostTime = false) // leczy konkretny typ
         {
             if (amount <= 0f || _blocks.Count == 0) return;
-            if (type == DamageType.LostTime && !allowLostTime) return;
 
             float left = amount;
 
@@ -98,8 +97,7 @@ namespace Game.HealthSystem
 
             for (int i = _blocks.Count - 1; i >= 0 && left > 0f; i--)
             {
-                if (_blocks[i].Type == DamageType.LostTime && !allowLostTime)
-                    continue;
+
 
                 float removed = Mathf.Min(_blocks[i].Amount, left);
                 _blocks[i].Reduce(removed);

@@ -43,12 +43,10 @@ namespace Game.HealthSystem
         {
             if (Keyboard.current == null) return;
 
-            if (Keyboard.current.digit1Key.wasPressedThisFrame) _health.AddDamage(DamageType.Physical, 15f);
-            if (Keyboard.current.digit2Key.wasPressedThisFrame) _health.AddDamage(DamageType.Fatigue, 10f);
-            if (Keyboard.current.digit3Key.wasPressedThisFrame) _health.AddDamage(DamageType.Poison, 12f);
-            if (Keyboard.current.digit4Key.wasPressedThisFrame) _health.AddDamage(DamageType.LostTime, 10f);
+            if (Keyboard.current.digit1Key.wasPressedThisFrame) _health.AddDamage(DamageType.Strach, 15f);
+            if (Keyboard.current.digit2Key.wasPressedThisFrame) _health.AddDamage(DamageType.Zmęczenie, 10f);
+            if (Keyboard.current.digit3Key.wasPressedThisFrame) _health.AddDamage(DamageType.Obrażenia, 12f);
             if (Keyboard.current.rKey.wasPressedThisFrame) _health.HealAny(20f);
-            if (Keyboard.current.tKey.wasPressedThisFrame) _health.HealType(DamageType.Poison, 25f);
         }
 
         private void ApplyHealthyColor() // ustawia kolor tła paska
@@ -68,10 +66,9 @@ namespace Game.HealthSystem
         {
             switch (type)
             {
-                case DamageType.Physical: return Color.red;
-                case DamageType.Fatigue:  return Color.yellow;
-                case DamageType.Poison:   return new Color(0.1f, 0.45f, 0.15f);
-                case DamageType.LostTime: return new Color(0.6f, 0.2f, 0.9f);
+                case DamageType.Strach: return Color.red;
+                case DamageType.Zmęczenie:  return Color.yellow;
+                case DamageType.Obrażenia:   return new Color(0.1f, 0.45f, 0.15f);
                 default:                  return Color.white;
             }
         }

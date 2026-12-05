@@ -6,10 +6,9 @@ namespace Game.HealthSystem
 
     public enum DamageType
     {
-        Physical,  
-        Fatigue,    
-        Poison,   
-        LostTime,   
-        Burn       
+        Strach,  
+        Zmęczenie,    
+        Obrażenia,   
+   
     }
 }
