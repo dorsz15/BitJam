@@ -30,20 +30,13 @@ public class Grid : MonoBehaviour
     [SerializeField] private Grid gridRight; // kierunek +X
     [SerializeField] private Grid gridLeft;  // kierunek -X
 
-    public Grid GetNeighborGrid(int dx, int dy)
-    {
-        if (dy > 0) return gridUp;
-        if (dy < 0) return gridDown;
-        if (dx > 0) return gridRight;
-        if (dx < 0) return gridLeft;
-        return null;
-    }
     private const float BasePlaneSize = 10f; // Standardowy Plane w Unity ma 10x10 jednostek przy skali 1
 
     private GridCell[,] _cells;
     private float _computedCellWidth;
     private float _computedCellHeight;
     private Vector3 _originWorld;
+    private readonly List<Vector2Int> _tempCoords = new List<Vector2Int>();
 
     public event Action OnGridRebuilt;
 
@@ -65,6 +58,15 @@ public class Grid : MonoBehaviour
 
     public Vector3 StartPosition => GetCellWorldCenter(startX, startY, startHeightOffset);
     public GridCell StartCell => GetCell(startX, startY);
+
+    public Grid GetNeighborGrid(int dx, int dy)
+    {
+        if (dy > 0) return gridUp;
+        if (dy < 0) return gridDown;
+        if (dx > 0) return gridRight;
+        if (dx < 0) return gridLeft;
+        return null;
+    }
 
     private void Awake()
     {
@@ -197,17 +199,34 @@ public class Grid : MonoBehaviour
 
     public bool PlaceOccupantAt(GridObject occupant, int x, int y, bool snapToCellCenter = true, float yOffset = 0f)
     {
-        if (occupant == null || !IsValidCoord(x, y))
+        if (occupant == null)
             return false;
 
-        if (occupant.CurrentCell != null)
+        EnsureInitialized();
+        occupant.GetOccupiedCoords(x, y, _tempCoords);
+
+        for (int i = 0; i < _tempCoords.Count; i++)
         {
-            occupant.CurrentCell.Remove(occupant);
+            if (!IsValidCoord(_tempCoords[i].x, _tempCoords[i].y))
+                return false;
         }
 
-        GridCell targetCell = _cells[x, y];
-        targetCell.Add(occupant);
-        occupant.SetCurrentCell(targetCell, this);
+        // Usuwamy obiekt ze wszystkich dotychczasowych komórek (w tym z poprzedniego Grid)
+        if (occupant.CurrentGrid != null && occupant.CurrentGrid != this)
+        {
+            occupant.CurrentGrid.ClearOccupantFromCells(occupant);
+        }
+        ClearOccupantFromCells(occupant);
+
+        for (int i = 0; i < _tempCoords.Count; i++)
+        {
+            int cx = _tempCoords[i].x;
+            int cy = _tempCoords[i].y;
+            _cells[cx, cy].Add(occupant);
+        }
+
+        GridCell anchorCell = _cells[x, y];
+        occupant.SetCurrentCell(anchorCell, this);
 
         if (snapToCellCenter)
         {
@@ -225,15 +244,12 @@ public class Grid : MonoBehaviour
         int targetX = occupant.CurrentCell.X + dx;
         int targetY = occupant.CurrentCell.Y + dy;
 
-        if (!IsValidCoord(targetX, targetY))
-            return false;
-
-        GridCell targetCell = _cells[targetX, targetY];
-        if (targetCell.BlocksMovement)
+        if (!CanOccupyAt(occupant, targetX, targetY, checkBlocking: true))
             return false;
 
         return PlaceOccupantAt(occupant, targetX, targetY, snapToCellCenter, yOffset);
     }
+
     public void CollectEditorObjects(List<GridObject> results)
     {
         if (results == null)
@@ -255,9 +271,57 @@ public class Grid : MonoBehaviour
             }
         }
     }
+
     public IReadOnlyList<GridObject> GetOccupantsAt(int x, int y)
     {
         return IsValidCoord(x, y) ? _cells[x, y].Occupants : null;
     }
 
+    public void ClearOccupantFromCells(GridObject occupant)
+    {
+        if (occupant == null || _cells == null)
+            return;
+
+        for (int x = 0; x < gridColumns; x++)
+        {
+            for (int y = 0; y < gridRows; y++)
+            {
+                _cells[x, y]?.Remove(occupant);
+            }
+        }
+    }
+
+    public bool CanOccupyAt(GridObject occupant, int anchorX, int anchorY, bool checkBlocking = true)
+    {
+        if (occupant == null)
+            return false;
+
+        EnsureInitialized();
+        occupant.GetOccupiedCoords(anchorX, anchorY, _tempCoords);
+
+        for (int i = 0; i < _tempCoords.Count; i++)
+        {
+            int cx = _tempCoords[i].x;
+            int cy = _tempCoords[i].y;
+
+            if (!IsValidCoord(cx, cy))
+                return false;
+
+            if (checkBlocking)
+            {
+                GridCell cell = _cells[cx, cy];
+                if (cell == null)
+                    return false;
+
+                for (int j = 0; j < cell.Occupants.Count; j++)
+                {
+                    GridObject other = cell.Occupants[j];
+                    if (other != null && other != occupant && other.BlocksMovement)
+                        return false;
+                }
+            }
+        }
+
+        return true;
+    }
 }

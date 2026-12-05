@@ -14,6 +14,7 @@ public class GridGizmoDrawer : MonoBehaviour
 
     private Grid _grid;
     private readonly List<GridObject> _editorObjects = new List<GridObject>();
+    private readonly List<Vector2Int> _objectCoords = new List<Vector2Int>();
 
     private void OnDrawGizmos()
     {
@@ -120,12 +121,19 @@ public class GridGizmoDrawer : MonoBehaviour
                 continue;
             }
 
-            if (gx >= 0 && gx < cols && gy >= 0 && gy < rows)
+            obj.GetOccupiedCoords(gx, gy, _objectCoords);
+            for (int c = 0; c < _objectCoords.Count; c++)
             {
-                hasOccupant[gx, gy] = true;
-                if (obj.BlocksMovement)
+                int cx = _objectCoords[c].x;
+                int cy = _objectCoords[c].y;
+
+                if (cx >= 0 && cx < cols && cy >= 0 && cy < rows)
                 {
-                    hasBlocking[gx, gy] = true;
+                    hasOccupant[cx, cy] = true;
+                    if (obj.BlocksMovement)
+                    {
+                        hasBlocking[cx, cy] = true;
+                    }
                 }
             }
         }
