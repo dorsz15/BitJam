@@ -26,7 +26,7 @@ RenderSettings:
   m_AmbientIntensity: 1
   m_AmbientMode: 0
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
-  m_SkyboxMaterial: {fileID: 10304, guid: 0000000000000000f000000000000000, type: 0}
+  m_SkyboxMaterial: {fileID: 2100000, guid: a196cc22ef1c9f74b84f738e8b48c27f, type: 2}
   m_HaloStrength: 0.5
   m_FlareStrength: 1
   m_FlareFadeSpeed: 3
@@ -348,9 +348,9 @@ MonoBehaviour:
   yawAngle: 0
   distance: 12
   smoothTime: 0.12
-  allowScrollZoom: 1
-  minDistance: 5
-  maxDistance: 25
+  allowScrollZoom: 0
+  minDistance: 11
+  maxDistance: 14
   zoomSensitivity: 2
 --- !u!1 &338015266
 GameObject:
@@ -383,6 +383,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ViewportFogController
   targetCamera: {fileID: 330585545}
   playerObject: {fileID: 1306595524}
+  playerHealth: {fileID: 1306595525}
   fogMaterial: {fileID: 2100000, guid: 42c5194439e64c541b1e5f7201cb1e35, type: 2}
   optionalFullScreenRawImage: {fileID: 287033689}
   sizePresets:
@@ -391,13 +392,23 @@ MonoBehaviour:
     fallbackViewportRadius: 0.14
     edgeSoftness: 0.06
   - label: "\u015Aredni"
-    revealCellsRadius: 3.5
+    revealCellsRadius: 7
     fallbackViewportRadius: 0.22
     edgeSoftness: 0.08
   - label: "Szeroki (ma\u0142e zakrycie)"
-    revealCellsRadius: 6
+    revealCellsRadius: 50
     fallbackViewportRadius: 0.36
     edgeSoftness: 0.1
+  driveByFearThresholds: 1
+  fearThresholds:
+  - minFearAmount: 0
+    sizePresetIndex: 3
+  - minFearAmount: 20
+    sizePresetIndex: 2
+  - minFearAmount: 45
+    sizePresetIndex: 1
+  - minFearAmount: 70
+    sizePresetIndex: 0
   currentSizeIndex: 1
   sizeTransitionSpeed: 8
   scaleRadiusWithGridCell: 1
