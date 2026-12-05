@@ -4,24 +4,24 @@ using UnityEngine;
 public class GridObject : MonoBehaviour
 {
     [Header("Typ obiektu")]
-    [SerializeField] private bool isPlayer = false;
     [SerializeField] private bool blocksMovement = false;
 
     [Header("Pozycjonowanie i ruch")]
     [SerializeField] private Grid targetGrid;
     [SerializeField] private bool useGridStartPosition = true;
     [SerializeField] private bool snapOnStart = true;
-    [SerializeField] private float heightOffset = 0.5f; // np. połowa wysokości kostki/postaci
-    [SerializeField] private float moveDuration = 0.15f; // 0 = natychmiastowy skok
+    [SerializeField] private float heightOffset = 0.5f;
+    [SerializeField] private float moveDuration = 0.15f;
 
     private Coroutine _moveRoutine;
 
-    public bool IsPlayer => isPlayer;
+    public virtual bool IsPlayer => false;
     public bool BlocksMovement => blocksMovement;
-    public Grid Grid => targetGrid;
-    public GridCell CurrentCell { get; private set; }
 
-    private void Start()
+    public GridCell CurrentCell { get; private set; }
+    public Grid CurrentGrid { get; private set; }
+
+    protected virtual IEnumerator Start()
     {
         if (targetGrid == null)
         {
@@ -29,7 +29,7 @@ public class GridObject : MonoBehaviour
         }
 
         if (targetGrid == null)
-            return;
+            yield break;
 
         if (useGridStartPosition)
         {
@@ -44,31 +44,37 @@ public class GridObject : MonoBehaviour
     public void SetCurrentCell(GridCell cell, Grid grid)
     {
         CurrentCell = cell;
-        targetGrid = grid;
+        CurrentGrid = grid;
+        if (grid != null)
+        {
+            targetGrid = grid;
+        }
+        OnCellChanged();
     }
 
-    /// <summary>
-    /// Przesuwa obiekt o (dx, dy) komórek po siatce.
-    /// </summary>
+    protected virtual void OnCellChanged()
+    {
+    }
+
     public bool TryMoveBy(int dx, int dy)
     {
-        if (targetGrid == null || CurrentCell == null)
+        Grid activeGrid = CurrentGrid != null ? CurrentGrid : targetGrid;
+        if (activeGrid == null || CurrentCell == null)
             return false;
 
         int targetX = CurrentCell.X + dx;
         int targetY = CurrentCell.Y + dy;
 
-        if (!targetGrid.IsValidCoord(targetX, targetY))
+        if (!activeGrid.IsValidCoord(targetX, targetY))
             return false;
 
-        GridCell targetCell = targetGrid.GetCell(targetX, targetY);
-        if (targetCell.BlocksMovement)
+        GridCell targetCell = activeGrid.GetCell(targetX, targetY);
+        if (targetCell == null || targetCell.BlocksMovement)
             return false;
 
-        Vector3 destination = targetGrid.GetCellWorldCenter(targetX, targetY, heightOffset);
+        Vector3 destination = activeGrid.GetCellWorldCenter(targetX, targetY, heightOffset);
 
-        // Aktualizujemy rezerwację pola od razu, żeby inne obiekty widziały zajętość
-        targetGrid.PlaceOccupantAt(this, targetX, targetY, snapToCellCenter: false, yOffset: heightOffset);
+        activeGrid.PlaceOccupantAt(this, targetX, targetY, snapToCellCenter: false, yOffset: heightOffset);
 
         if (_moveRoutine != null)
             StopCoroutine(_moveRoutine);
