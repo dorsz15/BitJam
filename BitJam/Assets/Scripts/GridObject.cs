@@ -109,7 +109,7 @@ public class GridObject : MonoBehaviour
         Vector3 destination = activeGrid.GetCellWorldCenter(targetX, targetY, heightOffset);
 
         activeGrid.PlaceOccupantAt(this, targetX, targetY, snapToCellCenter: false, yOffset: heightOffset);
-
+        NotifyDamageObjectsAtCurrentPosition(activeGrid, targetX, targetY);
         StartMoveTo(destination);
         return true;
     }
@@ -158,6 +158,7 @@ public class GridObject : MonoBehaviour
             return false;
 
         StartMoveTo(destination);
+        NotifyDamageObjectsAtCurrentPosition(nextGrid, nextX, nextY);
         return true;
     }
 
@@ -203,6 +204,29 @@ public class GridObject : MonoBehaviour
             if (offset != Vector2Int.zero && !occupiedOffsets.Contains(offset))
             {
                 occupiedOffsets.Add(offset);
+            }
+        }
+    }
+    private void NotifyDamageObjectsAtCurrentPosition(Grid grid, int anchorX, int anchorY)
+    {
+        if (grid == null || !IsPlayer)
+            return;
+
+        List<Vector2Int> coords = new List<Vector2Int>();
+        GetOccupiedCoords(anchorX, anchorY, coords);
+
+        for (int i = 0; i < coords.Count; i++)
+        {
+            IReadOnlyList<GridObject> occupants = grid.GetOccupantsAt(coords[i].x, coords[i].y);
+            if (occupants == null)
+                continue;
+
+            for (int j = 0; j < occupants.Count; j++)
+            {
+                if (occupants[j] is DamageGridObject damageObj)
+                {
+                    damageObj.TryApplyEffectToOccupantsOnFootprint();
+                }
             }
         }
     }
