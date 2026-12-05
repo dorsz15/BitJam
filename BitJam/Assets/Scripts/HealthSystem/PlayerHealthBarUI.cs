@@ -5,43 +5,46 @@ using UnityEngine.UI;
 
 namespace Game.HealthSystem
 {
-    // TESTOWA KLASA UI do podglądu logiki paska zdrowia w edytorze
-    // nie jest częścią finalnej gry, ale może być przydatna do testów
-    public class PlayerHealthBarUI : MonoBehaviour // podpięcie logiki pod pasek w UI
+    public class PlayerHealthBarUI : MonoBehaviour
     {
-        [SerializeField] private float maxHealth = 100f; // max HP
-        [SerializeField] private RectTransform barContainer; // kontener UI paska (tło)
-        [SerializeField] private Image blockPrefab; // prefab pojedynczego bloku ubytku
-        [SerializeField] private Color healthyBarColor = new Color(0.2f, 0.75f, 0.35f); // stały kolor paska zdrowia
+        [Header("Źródło zdrowia")]
+        [SerializeField] private PlayerHealth playerHealth;
+        [SerializeField] private float fallbackMaxHealth = 100f;
 
-        private HealthBarLogic _health; // instancja logiki
-        private readonly List<Image> _uiBlocks = new List<Image>(); // pula kafelków w UI
+        [Header("Elementy UI paska")]
+        [SerializeField] private RectTransform barContainer;
+        [SerializeField] private Image blockPrefab;
+        [SerializeField] private Color healthyBarColor = new Color(0.2f, 0.75f, 0.35f);
 
-        private void Awake() // inicjalizacja paska i zdarzeń
+        [Header("Kolory typów ubytku")]
+        [SerializeField] private Color fearColor = Color.red;
+        [SerializeField] private Color fatigueColor = Color.yellow;
+        [SerializeField] private Color injuryColor = new Color(0.1f, 0.45f, 0.15f);
+
+        private HealthBarLogic _health;
+        private bool _ownsHealthLogic;
+        private readonly List<Image> _uiBlocks = new List<Image>();
+
+        private void Awake()
         {
             ApplyHealthyColor();
-
-            _health = new HealthBarLogic(maxHealth);
-            _health.OnChanged += RefreshUI;
-            _health.OnEmpty += HandleEmpty;
+            BindHealthSource();
             RefreshUI();
         }
 
-        private void OnValidate() // podgląd koloru paska w edytorze
+        private void OnValidate()
         {
             ApplyHealthyColor();
         }
 
-        private void OnDestroy() // odpięcie zdarzeń
+        private void OnDestroy()
         {
-            if (_health == null) return;
-            _health.OnChanged -= RefreshUI;
-            _health.OnEmpty -= HandleEmpty;
+            UnbindHealthSource();
         }
 
-        private void Update() // testy na klawiaturze (nowy Input System)
+        private void Update()
         {
-            if (Keyboard.current == null) return;
+            if (Keyboard.current == null || _health == null) return;
 
             if (Keyboard.current.digit1Key.wasPressedThisFrame) _health.AddDamage(DamageType.Strach, 15f);
             if (Keyboard.current.digit2Key.wasPressedThisFrame) _health.AddDamage(DamageType.Zmęczenie, 10f);
@@ -49,7 +52,53 @@ namespace Game.HealthSystem
             if (Keyboard.current.rKey.wasPressedThisFrame) _health.HealAny(20f);
         }
 
-        private void ApplyHealthyColor() // ustawia kolor tła paska
+        private void BindHealthSource()
+        {
+            UnbindHealthSource();
+
+            if (playerHealth == null)
+            {
+                playerHealth = FindAnyObjectByType<PlayerHealth>();
+            }
+
+            if (playerHealth != null)
+            {
+                if (playerHealth.Logic == null)
+                {
+                    playerHealth.InitializeLogic();
+                }
+
+                _health = playerHealth.Logic;
+                _ownsHealthLogic = false;
+            }
+            else
+            {
+                _health = new HealthBarLogic(fallbackMaxHealth);
+                _ownsHealthLogic = true;
+            }
+
+            if (_health != null)
+            {
+                _health.OnChanged += RefreshUI;
+                _health.OnEmpty += HandleEmpty;
+            }
+        }
+
+        private void UnbindHealthSource()
+        {
+            if (_health != null)
+            {
+                _health.OnChanged -= RefreshUI;
+                _health.OnEmpty -= HandleEmpty;
+            }
+
+            if (_ownsHealthLogic)
+            {
+                _health = null;
+            }
+        }
+
+        private void ApplyHealthyColor()
         {
             if (barContainer == null) return;
             Image bg = barContainer.GetComponent<Image>();
@@ -57,25 +106,25 @@ namespace Game.HealthSystem
                 bg.color = healthyBarColor;
         }
 
-        private void HandleEmpty() // reakcja na brak dostępnego HP
+        private void HandleEmpty()
         {
             Debug.Log("Pasek pełny — koniec życia.");
         }
 
-        private Color GetColor(DamageType type) // kolor dla typu ubytku
+        private Color GetColor(DamageType type)
         {
             switch (type)
             {
-                case DamageType.Strach: return Color.red;
-                case DamageType.Zmęczenie:  return Color.yellow;
-                case DamageType.Obrażenia:   return new Color(0.1f, 0.45f, 0.15f);
-                default:                  return Color.white;
+                case DamageType.Strach: return fearColor;
+                case DamageType.Zmęczenie: return fatigueColor;
+                case DamageType.Obrażenia: return injuryColor;
+                default: return Color.white;
             }
         }
 
-        private void RefreshUI() // odświeża szerokości i kolory bloków
+        private void RefreshUI()
         {
-            if (barContainer == null || blockPrefab == null) return;
+            if (barContainer == null || blockPrefab == null || _health == null) return;
 
             float fullWidth = barContainer.rect.width;
 
@@ -100,7 +149,6 @@ namespace Game.HealthSystem
 
                 img.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
                 img.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
-
             }
         }
     }
