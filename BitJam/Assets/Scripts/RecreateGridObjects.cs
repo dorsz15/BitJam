@@ -56,6 +56,7 @@ public class RecreateGridObjects : MonoBehaviour
         {
             Recreate();
         }
+        
     }
 
     public void Recreate()
@@ -120,7 +121,7 @@ public class RecreateGridObjects : MonoBehaviour
             levelText.text = $"{levelPrefix}{_currentLevel}";
     }
 
-    private void PlacePlayerOnGridStart()
+    public void PlacePlayerOnGridStart()
     {
         if (!resetPlayerToStartPosition)
             return;
