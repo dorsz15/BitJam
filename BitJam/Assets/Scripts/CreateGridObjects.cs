@@ -437,6 +437,7 @@ public static class BoardGenerator
 
 public class CreateGridObjects : MonoBehaviour
 {
+    public static Transform SpawnParent { get; set; }
 
     public GameObject spikePrefab;
     public GameObject tailPrefab;
@@ -458,39 +459,39 @@ public class CreateGridObjects : MonoBehaviour
             {
                 if (board[y, x] == BoardGenerator.Wall)
                 {
-                        Instantiate(wallPrefab, new Vector3(x - 25, 0f, y - 5), Quaternion.Euler(-90f, 0f, 0f));
+                    Instantiate(wallPrefab, new Vector3(x - 25, 0f, y - 5), Quaternion.Euler(-90f, 0f, 0f), SpawnParent);
                 }
                 else if (board[y, x] == BoardGenerator.Damage)
                 {
                     if (solve[y, x] == 1)
                     {
-                        Instantiate(spikePrefab, new Vector3(x - 25, 0f, y - 5), Quaternion.Euler(-90f, 0f, 0f)).AddComponent<Glow>();
+                        Instantiate(spikePrefab, new Vector3(x - 25, 0f, y - 5), Quaternion.Euler(-90f, 0f, 0f), SpawnParent).AddComponent<Glow>();
                     }
                     else
                     {
-                        Instantiate(spikePrefab, new Vector3(x - 25, 0f, y - 5), Quaternion.Euler(-90f, 0f, 0f));
+                        Instantiate(spikePrefab, new Vector3(x - 25, 0f, y - 5), Quaternion.Euler(-90f, 0f, 0f), SpawnParent);
                     }
                 }
                 else if (board[y, x] == BoardGenerator.Fear)
                 {
                     if (solve[y, x] == 1)
                     {
-                        Instantiate(fearPrefab, new Vector3(x - 25, 0f, y - 5), Quaternion.Euler(-90f, 0f, 0f)).AddComponent<Glow>();
+                        Instantiate(fearPrefab, new Vector3(x - 25, 0f, y - 5), Quaternion.Euler(-90f, 0f, 0f), SpawnParent).AddComponent<Glow>();
                     }
                     else
                     {
-                        Instantiate(fearPrefab, new Vector3(x - 25, 0f, y - 5), Quaternion.Euler(-90f, 0f, 0f));
+                        Instantiate(fearPrefab, new Vector3(x - 25, 0f, y - 5), Quaternion.Euler(-90f, 0f, 0f), SpawnParent);
                     }
                 }
                 else if (board[y, x] == BoardGenerator.Empty)
                 {
                     if (solve[y, x] == 1)
                     {
-                        Instantiate(tailPrefab, new Vector3(x - 25, 0f, y - 5), Quaternion.Euler(-90f, 0f, 0f)).AddComponent<Glow>();
+                        Instantiate(tailPrefab, new Vector3(x - 25, 0f, y - 5), Quaternion.Euler(-90f, 0f, 0f), SpawnParent).AddComponent<Glow>();
                     }
                     else
                     {
-                        Instantiate(tailPrefab, new Vector3(x - 25, 0f, y - 5), Quaternion.Euler(-90f, 0f, 0f));
+                        Instantiate(tailPrefab, new Vector3(x - 25, 0f, y - 5), Quaternion.Euler(-90f, 0f, 0f), SpawnParent);
                     }
                 }
             }

@@ -10,15 +10,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 8ae54843dced3f0468a07590c9e09fb9, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 6.669189
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 8ae54843dced3f0468a07590c9e09fb9, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.00000012310551
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 8ae54843dced3f0468a07590c9e09fb9, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 2.5448313
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 8ae54843dced3f0468a07590c9e09fb9, type: 3}
       propertyPath: m_LocalRotation.w
@@ -52,6 +52,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 9f526f54ef0e2034fb6bee6e692b97b5, type: 2}
+    - target: {fileID: -5754084199372789682, guid: 8ae54843dced3f0468a07590c9e09fb9, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 3850061533355774461, guid: cdf531e0a1524134ca3151e4c13c9a2d, type: 3}
     - target: {fileID: 919132149155446097, guid: 8ae54843dced3f0468a07590c9e09fb9, type: 3}
       propertyPath: m_Name
       value: fearTile
