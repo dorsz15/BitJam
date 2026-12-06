@@ -10,31 +10,62 @@ public class IntroDialogueUI : MonoBehaviour
     public struct DialogueLine
     {
         public Sprite portraitOrImage;
+        public Sprite secondarySprite;
         [TextArea(2, 5)]
         public string text;
     }
 
-    [Header("Elementy UI")]
-    [SerializeField] private GameObject dialogueRoot;
+    [Header("Ca³y Canvas do ukrycia po zamkniêciu")]
+    [SerializeField] private Canvas dialogueCanvas;
+
+    [Header("Elementy UI w chmurce")]
+    [SerializeField] private Image secondaryImage;
     [SerializeField] private Image portraitImage;
     [SerializeField] private TMP_Text dialogueText;
     [SerializeField] private Button prevButton;
     [SerializeField] private Button nextButton;
     [SerializeField] private TMP_Text nextButtonLabel;
+    [Tooltip("Opcjonalny przycisk X do natychmiastowego zamkniêcia ca³ego tutoriala")]
+    [SerializeField] private Button closeButton;
 
     [Header("Rozmowa na start")]
     [SerializeField] private bool showOnStart = true;
-    [SerializeField] private List<DialogueLine> lines = new List<DialogueLine>();
+    [SerializeField]
+    private List<DialogueLine> lines = new List<DialogueLine>
+    {
+        new DialogueLine
+        {
+            text = "Poruszasz siê po siatce za pomoc¹ klawiszy W, S, A, D (przód, ty³, lewo, prawo)."
+        },
+        new DialogueLine
+        {
+            text = "OdnalejdŸ wyjœcia na mapie, zanim stamina w Unified Bar siê wyczerpie."
+        },
+        new DialogueLine
+        {
+            text = "Uwa¿aj na wejœcia na kolce i czarne kafelki."
+        },
+        new DialogueLine
+        {
+            text = "Planuj trasê z g³ow¹!"
+        }
+    };
 
     private int _index;
 
     private void Awake()
     {
+        if (dialogueCanvas == null)
+            dialogueCanvas = GetComponentInParent<Canvas>();
+
         if (prevButton != null)
             prevButton.onClick.AddListener(PreviousLine);
 
         if (nextButton != null)
             nextButton.onClick.AddListener(NextOrClose);
+
+        if (closeButton != null)
+            closeButton.onClick.AddListener(CloseDialogue);
     }
 
     private void Start()
@@ -43,9 +74,9 @@ public class IntroDialogueUI : MonoBehaviour
         {
             OpenDialogue(0);
         }
-        else if (dialogueRoot != null)
+        else
         {
-            dialogueRoot.SetActive(false);
+            CloseDialogue();
         }
     }
 
@@ -56,8 +87,8 @@ public class IntroDialogueUI : MonoBehaviour
 
         _index = Mathf.Clamp(startIndex, 0, lines.Count - 1);
 
-        if (dialogueRoot != null)
-            dialogueRoot.SetActive(true);
+        if (dialogueCanvas != null)
+            dialogueCanvas.gameObject.SetActive(true);
 
         RefreshUI();
     }
@@ -86,8 +117,10 @@ public class IntroDialogueUI : MonoBehaviour
 
     public void CloseDialogue()
     {
-        if (dialogueRoot != null)
-            dialogueRoot.SetActive(false);
+        if (dialogueCanvas != null)
+            dialogueCanvas.gameObject.SetActive(false);
+        else
+            gameObject.SetActive(false);
     }
 
     private void RefreshUI()
@@ -99,8 +132,18 @@ public class IntroDialogueUI : MonoBehaviour
 
         if (portraitImage != null)
         {
-            portraitImage.sprite = current.portraitOrImage;
-            portraitImage.gameObject.SetActive(current.portraitOrImage != null);
+            if (current.portraitOrImage != null)
+                portraitImage.sprite = current.portraitOrImage;
+
+            portraitImage.gameObject.SetActive(portraitImage.sprite != null);
+        }
+
+        if (secondaryImage != null)
+        {
+            if (current.secondarySprite != null)
+                secondaryImage.sprite = current.secondarySprite;
+
+            secondaryImage.gameObject.SetActive(secondaryImage.sprite != null);
         }
 
         if (prevButton != null)

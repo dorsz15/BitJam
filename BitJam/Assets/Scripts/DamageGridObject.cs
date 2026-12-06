@@ -72,12 +72,27 @@ public class DamageGridObject : GridObject
                 if (healInsteadOfDamage)
                     health.HealType(damageType, damageAmount);
                 else
+                {
                     health.AddDamage(damageType, damageAmount);
+
+                    PlayTileSound();
+                }
 
                 _lastTriggerTime = Time.time;
                 _lastTriggeredCell = CurrentCell;
                 return;
             }
         }
+    }
+
+    private void PlayTileSound()
+    {
+        if (SoundManager.Instance == null)
+            return;
+
+        if (damageType == DamageType.Zmêczenie)
+            SoundManager.Instance.PlayNormalTile();
+        else
+            SoundManager.Instance.PlayBadTile();
     }
 }

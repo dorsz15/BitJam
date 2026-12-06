@@ -94,6 +94,9 @@ namespace Game.HealthSystem
         }
         private void HandleEmpty()
         {
+            if (SoundManager.Instance != null)
+                SoundManager.Instance.PlayDead();
+
             OnEmpty?.Invoke();
         }
         public void ResetHealth()
