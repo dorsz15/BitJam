@@ -369,18 +369,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 028dbb8aa39ebcc4fbfd77dad93ec18c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DeathCameraZoom
-  targetCamera: {fileID: 330585545}
-  targetCharacter: {fileID: 1306595523}
-  scriptsToDisableOnDeath: []
-  deathOffset: {x: 0, y: 1.4, z: -2.2}
-  lookAtTarget: 1
-  lookAtOffset: {x: 0, y: 0.5, z: 0}
-  zoomSpeed: 5
-  adjustFov: 0
-  deathFov: 42
-  fovSpeed: 5
-  _isZooming: 0
-  _desiredPosition: {x: 0, y: 0, z: 0}
 --- !u!1 &338015266
 GameObject:
   m_ObjectHideFlags: 0
@@ -1164,7 +1152,7 @@ MonoBehaviour:
   animator: {fileID: 1489861733}
   playerHealth: {fileID: 1306595525}
   playerMover: {fileID: 1306595518}
-  gridCameraFollow: {fileID: 330585548}
+  gridCameraFollow: {fileID: 0}
   hitTriggerName: Hit
   isDeadBoolName: IsDead
   checkTotalHpThreshold: 0
@@ -1192,8 +1180,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FatigueDamageScaler
   playerHealth: {fileID: 1306595525}
-  fatigueType: 1
-  bonusDamageType: 2
+  fatigueType: 2
+  bonusDamageType: 1
   tier1Threshold: 10
   tier1BonusDamage: 1
   tier2Threshold: 20
