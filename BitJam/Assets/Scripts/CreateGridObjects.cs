@@ -421,7 +421,7 @@ public class CreateGridObjects : MonoBehaviour
     void Start()
     {
 
-        int[,] board = BoardGenerator.Generate(width: 30, height: 20, maxRoutes: 4, maxRemaining: 2, tightenWallChance: 0.05); // 1–3 drogi
+        int[,] board = BoardGenerator.Generate(width: 50, height: 10, maxRoutes: 4, maxRemaining: 2, tightenWallChance: 0.05); // 1–3 drogi
 
 
         for (int y = 0; y < board.GetLength(0); y++)
@@ -430,19 +430,19 @@ public class CreateGridObjects : MonoBehaviour
             {
                 if (board[y, x] == BoardGenerator.Wall)
                 {
-                    Instantiate(wallPrefab, new Vector3(x - 15, 0f, y - 10), Quaternion.Euler(-90f, 0f, 0f));
+                    Instantiate(wallPrefab, new Vector3(x - 25, 0f, y - 5), Quaternion.Euler(-90f, 0f, 0f));
                 }
                 else if (board[y, x] == BoardGenerator.Damage)
                 {
-                    Instantiate(spikePrefab, new Vector3(x - 15, 0f, y - 10), Quaternion.Euler(-90f, 0f, 0f));
+                    Instantiate(spikePrefab, new Vector3(x - 25, 0f, y - 5), Quaternion.Euler(-90f, 0f, 0f));
                 }
                 else if (board[y, x] == BoardGenerator.Fear)
                 {
-                    Instantiate(fearPrefab, new Vector3(x - 15, 0f, y - 10), Quaternion.Euler(-90f, 0f, 0f));
+                    Instantiate(fearPrefab, new Vector3(x - 25, 0f, y - 5), Quaternion.Euler(-90f, 0f, 0f));
                 }
                 else if (board[y, x] == BoardGenerator.Empty)
                 {
-                    Instantiate(tailPrefab, new Vector3(x - 15, 0f, y - 10), Quaternion.Euler(-90f, 0f, 0f));
+                    Instantiate(tailPrefab, new Vector3(x - 25, 0f, y - 5), Quaternion.Euler(-90f, 0f, 0f));
                 }
             }
         }

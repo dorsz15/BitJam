@@ -353,6 +353,10 @@ MonoBehaviour:
   minDistance: 11
   maxDistance: 14
   zoomSensitivity: 2
+  enableDeathZoom: 1
+  deathDistance: 3.5
+  deathPitchAngle: 35
+  deathSmoothTime: 0.25
 --- !u!114 &330585549
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -375,6 +379,8 @@ MonoBehaviour:
   adjustFov: 0
   deathFov: 42
   fovSpeed: 5
+  _isZooming: 0
+  _desiredPosition: {x: 0, y: 0, z: 0}
 --- !u!1 &338015266
 GameObject:
   m_ObjectHideFlags: 0
@@ -989,6 +995,7 @@ GameObject:
   - component: {fileID: 1306595524}
   - component: {fileID: 1306595525}
   - component: {fileID: 1306595526}
+  - component: {fileID: 1306595527}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -1157,7 +1164,7 @@ MonoBehaviour:
   animator: {fileID: 1489861733}
   playerHealth: {fileID: 1306595525}
   playerMover: {fileID: 1306595518}
-  deathCameraZoom: {fileID: 330585549}
+  gridCameraFollow: {fileID: 330585548}
   hitTriggerName: Hit
   isDeadBoolName: IsDead
   checkTotalHpThreshold: 0
@@ -1172,6 +1179,27 @@ MonoBehaviour:
   - label: 
     damageType: 0
     riseAboveThreshold: 70
+--- !u!114 &1306595527
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1306595517}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f9d959e68cfed614cb43bb6a820a74d1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FatigueDamageScaler
+  playerHealth: {fileID: 1306595525}
+  fatigueType: 1
+  bonusDamageType: 2
+  tier1Threshold: 10
+  tier1BonusDamage: 1
+  tier2Threshold: 20
+  tier2BonusDamage: 2
+  tier3Threshold: 30
+  tier3BonusDamage: 3
 --- !u!1 &1374184689
 GameObject:
   m_ObjectHideFlags: 0
@@ -1533,8 +1561,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Grid
   sizingMode: 0
-  gridColumns: 30
-  gridRows: 20
+  gridColumns: 50
+  gridRows: 10
   cellSize: 1
   startX: 0
   startY: 0
@@ -1633,7 +1661,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 3, y: 1, z: 2}
+  m_LocalScale: {x: 5, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
