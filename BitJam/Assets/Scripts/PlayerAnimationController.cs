@@ -99,13 +99,15 @@ public class PlayerAnimationController : MonoBehaviour
 
     private void HandleHealthChanged()
     {
-        if (_subscribedHealth == null)
+        if (_subscribedHealth == null || _subscribedHealth.Logic == null)
             return;
 
         CaptureSnapshot(out float currentTotalHp, out Dictionary<DamageType, float> currentStatuses);
 
-        // 1. Śmierć, gdy łączne HP spadnie do 0
-        if (!_isDead && currentTotalHp <= 0.001f)
+        float maxHealth = _subscribedHealth.Logic.MaxHealth;
+
+        // 1. Śmierć, gdy pasek osiągnie MaxHealth
+        if (!_isDead && maxHealth > 0f && currentTotalHp >= maxHealth - 0.001f)
         {
             TriggerDead();
             SaveSnapshot(currentTotalHp, currentStatuses);
