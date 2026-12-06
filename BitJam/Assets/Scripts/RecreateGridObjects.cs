@@ -1,5 +1,6 @@
-using Game.HealthSystem;
 using System.Collections;
+using Game.HealthSystem;
+using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -12,6 +13,12 @@ public class RecreateGridObjects : MonoBehaviour
     [SerializeField] private GridObject playerGridObject;
     [SerializeField] private GridCameraFollow cameraFollow;
     [SerializeField] private PlayerHealth playerHealth;
+
+    // DODANE: UI licznika poziomu
+    [Header("UI Levelu")]
+    [SerializeField] private TMP_Text levelText;
+    [SerializeField] private string levelPrefix = "Level ";
+    [SerializeField] private int startLevel = 1;
 
     [Header("Kontener obiektów siatki")]
     [Tooltip("Nazwa osobnego obiektu-kontenera, w którym będą spawnowane obiekty siatki.")]
@@ -28,12 +35,15 @@ public class RecreateGridObjects : MonoBehaviour
     [SerializeField] private bool enableKeyTrigger = true;
 
     private bool _isRecreating;
+    private int _currentLevel;
 
     private void Awake()
     {
+        _currentLevel = Mathf.Max(0, startLevel);
         ResolveReferences();
         EnsureGridContainer();
         CreateGridObjects.SpawnParent = gridContainer;
+        UpdateLevelUI();
     }
 
     private void Update()
@@ -97,7 +107,17 @@ public class RecreateGridObjects : MonoBehaviour
         {
             playerHealth.ResetHealth();
         }
+
+        _currentLevel++;
+        UpdateLevelUI();
+
         _isRecreating = false;
+    }
+
+    private void UpdateLevelUI()
+    {
+        if (levelText != null)
+            levelText.text = $"{levelPrefix}{_currentLevel}";
     }
 
     private void PlacePlayerOnGridStart()
