@@ -1,7 +1,8 @@
+using Game.HealthSystem;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using System;
 public class GridObject : MonoBehaviour
 {
     [Header("Typ obiektu")]
@@ -17,6 +18,10 @@ public class GridObject : MonoBehaviour
     [Header("Zajmowane pola (względem głównej komórki)")]
     [SerializeField] private List<Vector2Int> occupiedOffsets = new List<Vector2Int>();
 
+    [Header("Debug / Konsola")]
+    [SerializeField] private bool logHealthOnMove = false;
+    [SerializeField] private PlayerHealth playerHealth;
+
     private Coroutine _moveRoutine;
 
     public virtual bool IsPlayer => false;
@@ -31,6 +36,15 @@ public class GridObject : MonoBehaviour
     public GridCell CurrentCell { get; private set; }
     public Grid CurrentGrid { get; private set; }
 
+    protected virtual void Awake()
+    {
+        if (playerHealth == null && IsPlayer)
+        {
+            playerHealth = GetComponent<PlayerHealth>();
+            if (playerHealth == null)
+                playerHealth = FindAnyObjectByType<PlayerHealth>();
+        }
+    }
     protected virtual IEnumerator Start()
     {
         if (targetGrid == null)
@@ -114,8 +128,10 @@ public class GridObject : MonoBehaviour
 
         activeGrid.PlaceOccupantAt(this, targetX, targetY, snapToCellCenter: false, yOffset: heightOffset);
         NotifyDamageObjectsAtCurrentPosition(activeGrid, targetX, targetY);
+        NotifyRecreateGridObjectsAtCurrentPosition(activeGrid, targetX, targetY);
         OnMoveStarted?.Invoke(dx, dy);
         StartMoveTo(destination);
+        LogCurrentHealthOnMove();
         return true;
     }
 
@@ -164,6 +180,8 @@ public class GridObject : MonoBehaviour
 
         StartMoveTo(destination);
         NotifyDamageObjectsAtCurrentPosition(nextGrid, nextX, nextY);
+        NotifyRecreateGridObjectsAtCurrentPosition(nextGrid, nextX, nextY);
+        LogCurrentHealthOnMove();
         return true;
     }
 
@@ -183,7 +201,57 @@ public class GridObject : MonoBehaviour
             _moveRoutine = StartCoroutine(SmoothMoveTo(destination, moveDuration));
         }
     }
+    public void StopMove()
+    {
+        if (_moveRoutine != null)
+        {
+            StopCoroutine(_moveRoutine);
+            _moveRoutine = null;
+        }
+    }
 
+    private void NotifyRecreateGridObjectsAtCurrentPosition(Grid grid, int anchorX, int anchorY)
+    {
+        if (grid == null || !IsPlayer)
+            return;
+
+        List<Vector2Int> coords = new List<Vector2Int>();
+        GetOccupiedCoords(anchorX, anchorY, coords);
+
+        for (int i = 0; i < coords.Count; i++)
+        {
+            IReadOnlyList<GridObject> occupants = grid.GetOccupantsAt(coords[i].x, coords[i].y);
+            if (occupants == null)
+                continue;
+
+            for (int j = 0; j < occupants.Count; j++)
+            {
+                if (occupants[j] is RecreateGridObject recreateObj)
+                {
+                    StartCoroutine(WaitForMoveThenTriggerRecreate(recreateObj));
+                }
+            }
+        }
+    }
+
+    private IEnumerator WaitForMoveThenTriggerRecreate(RecreateGridObject recreateObj)
+    {
+        while (IsMoving)
+        {
+            yield return null;
+        }
+
+        // Upewniamy się, że gracz jest na środku docelowej komórki przed resetem
+        if (CurrentGrid != null && CurrentCell != null)
+        {
+            transform.position = CurrentGrid.GetCellWorldCenter(CurrentCell.X, CurrentCell.Y, heightOffset);
+        }
+
+        if (recreateObj != null)
+        {
+            recreateObj.TriggerRecreate();
+        }
+    }
     private IEnumerator SmoothMoveTo(Vector3 destination, float duration)
     {
         Vector3 start = transform.position;
@@ -239,6 +307,23 @@ public class GridObject : MonoBehaviour
         }
     }
 
+    private void LogCurrentHealthOnMove()
+    {
+        if (!logHealthOnMove || !IsPlayer)
+            return;
+
+        if (playerHealth == null)
+        {
+            playerHealth = GetComponent<PlayerHealth>();
+            if (playerHealth == null)
+                playerHealth = FindAnyObjectByType<PlayerHealth>();
+        }
+
+        if (playerHealth != null)
+        {
+            Debug.Log($"[GridObject] Ruch wykonany | Aktualne zdrowie: {playerHealth.CurrentHealth}/{playerHealth.MaxHealth}", this);
+        }
+    }
 #if UNITY_EDITOR
     protected virtual void Reset()
     {

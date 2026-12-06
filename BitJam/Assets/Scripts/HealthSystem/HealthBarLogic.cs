@@ -30,7 +30,14 @@ namespace Game.HealthSystem
 
             return Mathf.Clamp(sum, 0f, MaxHealth);
         }
+        public void ResetHealth() // czyści wszystkie bloki obrażeń i przywraca pełne HP
+        {
+            if (_blocks.Count == 0)
+                return;
 
+            _blocks.Clear();
+            OnChanged?.Invoke();
+        }
         public float GetCurrentHealth() // zwraca dostępne zdrowie
         {
             return Mathf.Max(0f, MaxHealth - GetTotalDamage());

@@ -24,6 +24,13 @@ public class Grid : MonoBehaviour
     [SerializeField] private float startHeightOffset = 0.5f;
     [SerializeField] private GridObject startingOccupant;
 
+    [Header("Pozycja końcowa (EndPosition)")]
+    [SerializeField, Min(0)] private int endX = 9;
+    [SerializeField, Min(0)] private int endY = 9;
+    [SerializeField] private bool snapToEndOnPlay = true;
+    [SerializeField] private float endHeightOffset = 0.5f;
+    [SerializeField] private GridObject endingOccupant;
+
     [Header("Sąsiednie siatki (przejścia między Gridami)")]
     [SerializeField] private Grid gridUp;    // kierunek +Y
     [SerializeField] private Grid gridDown;  // kierunek -Y
@@ -59,6 +66,19 @@ public class Grid : MonoBehaviour
     public Vector3 StartPosition => GetCellWorldCenter(startX, startY, startHeightOffset);
     public GridCell StartCell => GetCell(startX, startY);
 
+    public Vector2Int EndCoord
+    {
+        get => new Vector2Int(endX, endY);
+        set
+        {
+            endX = Mathf.Clamp(value.x, 0, Mathf.Max(0, gridColumns - 1));
+            endY = Mathf.Clamp(value.y, 0, Mathf.Max(0, gridRows - 1));
+        }
+    }
+
+    public Vector3 EndPosition => GetCellWorldCenter(endX, endY, endHeightOffset);
+    public GridCell EndCell => GetCell(endX, endY);
+
     public Grid GetNeighborGrid(int dx, int dy)
     {
         if (dy > 0) return gridUp;
@@ -72,6 +92,7 @@ public class Grid : MonoBehaviour
     {
         RebuildGrid();
         ClampStartCoord();
+        ClampEndCoord();
     }
 
     protected virtual void Start()
@@ -79,6 +100,11 @@ public class Grid : MonoBehaviour
         if (startingOccupant != null)
         {
             PlaceOccupantAtStart(startingOccupant, snapToStartOnPlay, startHeightOffset);
+        }
+
+        if (endingOccupant != null)
+        {
+            PlaceOccupantAtEnd(endingOccupant, snapToEndOnPlay, endHeightOffset);
         }
     }
 
@@ -89,9 +115,11 @@ public class Grid : MonoBehaviour
         gridRows = Mathf.Max(1, gridRows);
         cellSize = Mathf.Max(0.1f, cellSize);
         startHeightOffset = Mathf.Max(0f, startHeightOffset);
+        endHeightOffset = Mathf.Max(0f, endHeightOffset);
 
         RebuildGrid();
         ClampStartCoord();
+        ClampEndCoord();
     }
 #endif
 
@@ -99,6 +127,12 @@ public class Grid : MonoBehaviour
     {
         startX = Mathf.Clamp(startX, 0, Mathf.Max(0, gridColumns - 1));
         startY = Mathf.Clamp(startY, 0, Mathf.Max(0, gridRows - 1));
+    }
+
+    public void ClampEndCoord()
+    {
+        endX = Mathf.Clamp(endX, 0, Mathf.Max(0, gridColumns - 1));
+        endY = Mathf.Clamp(endY, 0, Mathf.Max(0, gridRows - 1));
     }
 
     public void EnsureInitialized()
@@ -195,6 +229,13 @@ public class Grid : MonoBehaviour
         EnsureInitialized();
         ClampStartCoord();
         return PlaceOccupantAt(occupant, startX, startY, snapToCellCenter, yOffset);
+    }
+
+    public bool PlaceOccupantAtEnd(GridObject occupant, bool snapToCellCenter = true, float yOffset = 0f)
+    {
+        EnsureInitialized();
+        ClampEndCoord();
+        return PlaceOccupantAt(occupant, endX, endY, snapToCellCenter, yOffset);
     }
 
     public bool PlaceOccupantAt(GridObject occupant, int x, int y, bool snapToCellCenter = true, float yOffset = 0f)

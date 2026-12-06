@@ -1,3 +1,4 @@
+using Game.HealthSystem;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -7,9 +8,21 @@ public class RecreateGridObjects : MonoBehaviour
 {
     [Header("Referencje")]
     [SerializeField] private CreateGridObjects targetGridCreator;
+    [SerializeField] private Grid targetGrid;
+    [SerializeField] private GridObject playerGridObject;
+    [SerializeField] private GridCameraFollow cameraFollow;
+    [SerializeField] private PlayerHealth playerHealth;
+
+    [Header("Kontener obiektów siatki")]
     [Tooltip("Nazwa osobnego obiektu-kontenera, w którym będą spawnowane obiekty siatki.")]
     [SerializeField] private string gridContainerName = "GridObjects";
     [SerializeField] private Transform gridContainer;
+
+    [Header("Reset gracza przy odtwarzaniu siatki")]
+    [SerializeField] private bool resetPlayerToStartPosition = true;
+    [SerializeField] private bool snapPlayerToCellCenter = true;
+    [SerializeField] private bool resetCameraDeathZoom = false;
+    [SerializeField] private bool resetPlayerHealth = true;
 
     [Header("Klawisz ponownego generowania")]
     [SerializeField] private bool enableKeyTrigger = true;
@@ -18,11 +31,7 @@ public class RecreateGridObjects : MonoBehaviour
 
     private void Awake()
     {
-        if (targetGridCreator == null)
-            targetGridCreator = GetComponent<CreateGridObjects>();
-        if (targetGridCreator == null)
-            targetGridCreator = FindAnyObjectByType<CreateGridObjects>();
-
+        ResolveReferences();
         EnsureGridContainer();
         CreateGridObjects.SpawnParent = gridContainer;
     }
@@ -50,9 +59,7 @@ public class RecreateGridObjects : MonoBehaviour
     private IEnumerator RecreateRoutine()
     {
         _isRecreating = true;
-
-        if (targetGridCreator == null)
-            targetGridCreator = FindAnyObjectByType<CreateGridObjects>();
+        ResolveReferences();
 
         if (targetGridCreator == null)
         {
@@ -84,7 +91,95 @@ public class RecreateGridObjects : MonoBehaviour
         targetGridCreator.enabled = true;
         targetGridCreator.SendMessage("Start", SendMessageOptions.DontRequireReceiver);
 
+        // 4. Ustaw gracza na StartPosition wskazanego Gridu
+        PlacePlayerOnGridStart();
+        if (resetPlayerHealth && playerHealth != null)
+        {
+            playerHealth.ResetHealth();
+        }
         _isRecreating = false;
+    }
+
+    private void PlacePlayerOnGridStart()
+    {
+        if (!resetPlayerToStartPosition)
+            return;
+
+        ResolveReferences();
+
+        if (targetGrid == null || playerGridObject == null)
+            return;
+
+        playerGridObject.StopMove();
+
+        float yOffset = playerGridObject.HeightOffset;
+        bool placed = targetGrid.PlaceOccupantAtStart(
+            playerGridObject,
+            snapToCellCenter: true,
+            yOffset: yOffset
+        );
+
+        if (!placed)
+        {
+            Debug.LogWarning("[RecreateGridObjects] Nie udało się ustawić gracza na StartPosition Gridu.", this);
+            return;
+        }
+
+        // Gwarantuje, że sam obiekt/model gracza stoi dokładnie na środku pola startowego
+        playerGridObject.transform.position = targetGrid.GetCellWorldCenter(
+            targetGrid.StartCoord.x,
+            targetGrid.StartCoord.y,
+            yOffset
+        );
+
+        if (cameraFollow != null)
+        {
+            if (resetCameraDeathZoom)
+                cameraFollow.ResetDeathZoom();
+
+            cameraFollow.SetTarget(playerGridObject.transform, snapImmediate: true);
+        }
+    }
+
+    private void ResolveReferences()
+    {
+        if (targetGridCreator == null)
+            targetGridCreator = GetComponent<CreateGridObjects>();
+        if (targetGridCreator == null)
+            targetGridCreator = FindAnyObjectByType<CreateGridObjects>();
+
+        if (targetGrid == null)
+            targetGrid = FindAnyObjectByType<Grid>();
+        if (playerHealth == null)
+        {
+            if (playerGridObject != null)
+                playerHealth = playerGridObject.GetComponent<PlayerHealth>();
+
+            if (playerHealth == null)
+                playerHealth = FindAnyObjectByType<PlayerHealth>();
+        }
+        if (playerGridObject == null)
+        {
+            Player player = FindAnyObjectByType<Player>();
+            if (player != null)
+                playerGridObject = player.GetComponent<GridObject>();
+
+            if (playerGridObject == null)
+            {
+                GridObject[] allGridObjects = FindObjectsByType<GridObject>(FindObjectsSortMode.None);
+                for (int i = 0; i < allGridObjects.Length; i++)
+                {
+                    if (allGridObjects[i] != null && allGridObjects[i].IsPlayer)
+                    {
+                        playerGridObject = allGridObjects[i];
+                        break;
+                    }
+                }
+            }
+        }
+
+        if (cameraFollow == null)
+            cameraFollow = FindAnyObjectByType<GridCameraFollow>();
     }
 
     private void EnsureGridContainer()
