@@ -96,5 +96,9 @@ namespace Game.HealthSystem
         {
             OnEmpty?.Invoke();
         }
+        public void ResetHealth()
+        {
+            Logic?.ResetHealth();
+        }
     }
 }
