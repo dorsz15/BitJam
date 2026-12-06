@@ -21,7 +21,17 @@ public class GridCameraFollow : MonoBehaviour
     [SerializeField] private float maxDistance = 25f;
     [SerializeField] private float zoomSensitivity = 2f;
 
+    [Header("Zbliżenie przy śmierci")]
+    [SerializeField] private bool enableDeathZoom = true;
+    [SerializeField, Min(0.5f)] private float deathDistance = 3.5f;
+    [SerializeField, Range(5f, 89f)] private float deathPitchAngle = 35f;
+    [SerializeField, Min(0.01f)] private float deathSmoothTime = 0.25f;
+
+    public bool FollowEnabled { get; set; } = true;
+
     private Vector3 _currentVelocity;
+    private bool _isDeadZoom;
+    private Transform _deathTarget;
 
     private void Awake()
     {
@@ -37,10 +47,10 @@ public class GridCameraFollow : MonoBehaviour
 
     private void OnEnable()
     {
-        ApplyRotationImmediate();
+        ApplyRotationImmediate(pitchAngle);
         if (target != null)
         {
-            transform.position = CalculateDesiredPosition();
+            transform.position = CalculateDesiredPosition(target, distance, pitchAngle);
         }
     }
 
@@ -52,13 +62,16 @@ public class GridCameraFollow : MonoBehaviour
         minDistance = Mathf.Max(0.5f, minDistance);
         maxDistance = Mathf.Max(minDistance, maxDistance);
         smoothTime = Mathf.Max(0f, smoothTime);
+        deathDistance = Mathf.Max(0.5f, deathDistance);
+        deathPitchAngle = Mathf.Clamp(deathPitchAngle, 5f, 89f);
+        deathSmoothTime = Mathf.Max(0.01f, deathSmoothTime);
 
         if (!Application.isPlaying)
         {
-            ApplyRotationImmediate();
+            ApplyRotationImmediate(pitchAngle);
             if (target != null)
             {
-                transform.position = CalculateDesiredPosition();
+                transform.position = CalculateDesiredPosition(target, distance, pitchAngle);
             }
         }
     }
@@ -66,7 +79,7 @@ public class GridCameraFollow : MonoBehaviour
 
     private void Update()
     {
-        if (!allowScrollZoom)
+        if (!FollowEnabled || _isDeadZoom || !allowScrollZoom)
             return;
 
         Mouse mouse = Mouse.current;
@@ -83,7 +96,12 @@ public class GridCameraFollow : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (target == null)
+        if (!FollowEnabled)
+            return;
+
+        Transform activeTarget = _isDeadZoom && _deathTarget != null ? _deathTarget : target;
+
+        if (activeTarget == null)
         {
             if (!autoFindPlayer)
                 return;
@@ -93,12 +111,17 @@ public class GridCameraFollow : MonoBehaviour
                 return;
 
             target = player.transform;
+            activeTarget = target;
         }
 
-        ApplyRotationImmediate();
-        Vector3 desiredPosition = CalculateDesiredPosition();
+        float activePitch = _isDeadZoom ? deathPitchAngle : pitchAngle;
+        float activeDistance = _isDeadZoom ? deathDistance : distance;
+        float activeSmoothTime = _isDeadZoom ? deathSmoothTime : smoothTime;
 
-        if (smoothTime <= 0f)
+        ApplyRotationImmediate(activePitch);
+        Vector3 desiredPosition = CalculateDesiredPosition(activeTarget, activeDistance, activePitch);
+
+        if (activeSmoothTime <= 0f)
         {
             transform.position = desiredPosition;
         }
@@ -108,22 +131,40 @@ public class GridCameraFollow : MonoBehaviour
                 transform.position,
                 desiredPosition,
                 ref _currentVelocity,
-                smoothTime
+                activeSmoothTime
             );
         }
     }
 
-    private void ApplyRotationImmediate()
+    public void StartDeathZoom(Transform focusTarget = null)
     {
-        transform.rotation = Quaternion.Euler(pitchAngle, yawAngle, 0f);
+        if (!enableDeathZoom)
+            return;
+
+        FollowEnabled = true;
+        _deathTarget = focusTarget != null ? focusTarget : target;
+        _currentVelocity = Vector3.zero;
+        _isDeadZoom = true;
     }
 
-    private Vector3 CalculateDesiredPosition()
+    public void ResetDeathZoom()
     {
-        Vector3 focusPoint = target.position + targetOffset;
-        Quaternion rot = Quaternion.Euler(pitchAngle, yawAngle, 0f);
+        _isDeadZoom = false;
+        _deathTarget = null;
+        _currentVelocity = Vector3.zero;
+    }
+
+    private void ApplyRotationImmediate(float pitch)
+    {
+        transform.rotation = Quaternion.Euler(pitch, yawAngle, 0f);
+    }
+
+    private Vector3 CalculateDesiredPosition(Transform focus, float dist, float pitch)
+    {
+        Vector3 focusPoint = focus.position + targetOffset;
+        Quaternion rot = Quaternion.Euler(pitch, yawAngle, 0f);
         Vector3 backDirection = rot * Vector3.back;
-        return focusPoint + backDirection * distance;
+        return focusPoint + backDirection * dist;
     }
 
     public void SetTarget(Transform newTarget, bool snapImmediate = false)
@@ -132,8 +173,8 @@ public class GridCameraFollow : MonoBehaviour
         if (snapImmediate && target != null)
         {
             _currentVelocity = Vector3.zero;
-            ApplyRotationImmediate();
-            transform.position = CalculateDesiredPosition();
+            ApplyRotationImmediate(pitchAngle);
+            transform.position = CalculateDesiredPosition(target, distance, pitchAngle);
         }
     }
 }
