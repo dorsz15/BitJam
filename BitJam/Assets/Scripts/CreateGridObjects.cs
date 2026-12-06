@@ -407,12 +407,13 @@ public static class BoardGenerator
         }
     }
 
-    /// <summary>
-    /// Zwraca tablicę 0/1 przedstawiającą najlepszą trasę przejścia planszy.
-    /// 1 = pole należące do trasy
-    /// 0 = pozostałe pola
-    /// </summary>
-    public static int[,] GetPathMap(int[,] board)
+
+/// <summary>
+/// Zwraca tablicę 0/1 przedstawiającą najlepszą trasę przejścia planszy.
+/// 1 = pole należące do trasy
+/// 0 = pozostałe pola
+/// </summary>
+public static int[,] GetPathMap(int[,] board)
     {
         int height = board.GetLength(0);
         int width = board.GetLength(1);
@@ -446,13 +447,24 @@ public class CreateGridObjects : MonoBehaviour
     public GameObject resetGridObjectPrefab;
     public static Transform SpawnParent;
 
+    // Wszystkie pola wygenerowane dotąd - kasowane przy ponownym generowaniu,
+    // żeby stare kolce/strach ze starej planszy nie zostawały pod nową.
+    static readonly List<GameObject> spawned = new List<GameObject>();
+
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-
-        int[,] board = BoardGenerator.Generate(width: 50, height: 10, maxRoutes: 4, maxRemaining: 2, tightenWallChance: 0.05); // 1–3 drogi
+        // minRemaining: 3 => najlepsza trasa kończy się z zapasem 3-5 punktów paska (margines na różnice w logice gry).
+        int[,] board = BoardGenerator.Generate(width: 50, height: 10, maxRoutes: 4, maxRemaining: 20);
         int[,] solve = BoardGenerator.GetPathMap(board);
+
+        // Kasujemy pola z poprzedniej planszy.
+        foreach (var o in spawned)
+            if (o != null) Destroy(o);
+        spawned.Clear();
+
+        //BoardGenerator.LogSummary(board);
 
 
         int width = board.GetLength(1);
@@ -467,43 +479,23 @@ public class CreateGridObjects : MonoBehaviour
                 if (isStartCell || isEndCell)
                     continue;
 
-                if (board[y, x] == BoardGenerator.Wall)
+                Vector3 pos = new Vector3(x - 25, 0f, y - 5);
+                Quaternion rot = Quaternion.Euler(-90f, 0f, 0f);
+                bool onPath = solve[y, x] == 1;
+
+                GameObject prefab;
+                switch (board[y, x])
                 {
-                    Instantiate(wallPrefab, new Vector3(x - 25, 0f, y - 5), Quaternion.Euler(-90f, 0f, 0f), SpawnParent);
+                    case BoardGenerator.Wall: prefab = wallPrefab; onPath = false; break;
+                    case BoardGenerator.Damage: prefab = spikePrefab; break;
+                    case BoardGenerator.Fear: prefab = fearPrefab; break;
+                    default: prefab = tailPrefab; break;
                 }
-                else if (board[y, x] == BoardGenerator.Damage)
-                {
-                    if (solve[y, x] == 1)
-                    {
-                        Instantiate(spikePrefab, new Vector3(x - 25, 0f, y - 5), Quaternion.Euler(-90f, 0f, 0f), SpawnParent).AddComponent<Glow>();
-                    }
-                    else
-                    {
-                        Instantiate(spikePrefab, new Vector3(x - 25, 0f, y - 5), Quaternion.Euler(-90f, 0f, 0f), SpawnParent);
-                    }
-                }
-                else if (board[y, x] == BoardGenerator.Fear)
-                {
-                    if (solve[y, x] == 1)
-                    {
-                        Instantiate(fearPrefab, new Vector3(x - 25, 0f, y - 5), Quaternion.Euler(-90f, 0f, 0f), SpawnParent).AddComponent<Glow>();
-                    }
-                    else
-                    {
-                        Instantiate(fearPrefab, new Vector3(x - 25, 0f, y - 5), Quaternion.Euler(-90f, 0f, 0f), SpawnParent);
-                    }
-                }
-                else if (board[y, x] == BoardGenerator.Empty)
-                {
-                    if (solve[y, x] == 1)
-                    {
-                        Instantiate(tailPrefab, new Vector3(x - 25, 0f, y - 5), Quaternion.Euler(-90f, 0f, 0f), SpawnParent).AddComponent<Glow>();
-                    }
-                    else
-                    {
-                        Instantiate(tailPrefab, new Vector3(x - 25, 0f, y - 5), Quaternion.Euler(-90f, 0f, 0f), SpawnParent);
-                    }
-                }
+
+                GameObject obj = Instantiate(prefab, pos, rot, SpawnParent);
+                spawned.Add(obj);
+                if (onPath)
+                    obj.AddComponent<Glow>();
             }
         }
     }

@@ -62,6 +62,7 @@ public class FatigueDamageScaler : MonoBehaviour
 
     private void HandleHealthChanged()
     {
+        Debug.Log($"obserwowane={GetCurrentFatigue()} prev={_prevFatigue}");
         if (_isApplyingBonusDamage || _subscribedHealth == null || _subscribedHealth.Logic == null)
             return;
 
