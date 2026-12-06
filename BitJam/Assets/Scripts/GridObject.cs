@@ -1,7 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-
+using System;
 public class GridObject : MonoBehaviour
 {
     [Header("Typ obiektu")]
@@ -21,6 +21,9 @@ public class GridObject : MonoBehaviour
 
     public virtual bool IsPlayer => false;
     public virtual bool BlocksMovement => blocksMovement;
+    public bool IsMoving => _moveRoutine != null;
+    public event Action<int, int> OnMoveStarted;
+    public event Action OnMoveFinished;
     public Grid TargetGrid => targetGrid;
     public float HeightOffset => heightOffset;
     public IReadOnlyList<Vector2Int> OccupiedOffsets => occupiedOffsets;
@@ -88,6 +91,7 @@ public class GridObject : MonoBehaviour
     public bool TryMoveBy(int dx, int dy)
     {
         Grid activeGrid = CurrentGrid != null ? CurrentGrid : targetGrid;
+        if (IsMoving) return false;
         if (activeGrid == null || CurrentCell == null)
             return false;
 
@@ -110,6 +114,7 @@ public class GridObject : MonoBehaviour
 
         activeGrid.PlaceOccupantAt(this, targetX, targetY, snapToCellCenter: false, yOffset: heightOffset);
         NotifyDamageObjectsAtCurrentPosition(activeGrid, targetX, targetY);
+        OnMoveStarted?.Invoke(dx, dy);
         StartMoveTo(destination);
         return true;
     }
@@ -170,6 +175,8 @@ public class GridObject : MonoBehaviour
         if (moveDuration <= 0f)
         {
             transform.position = destination;
+            _moveRoutine = null;
+            OnMoveFinished?.Invoke();
         }
         else
         {
@@ -192,6 +199,7 @@ public class GridObject : MonoBehaviour
 
         transform.position = destination;
         _moveRoutine = null;
+        OnMoveFinished?.Invoke();
     }
     public void SetOccupiedOffsets(IEnumerable<Vector2Int> offsets)
     {

@@ -79,7 +79,19 @@ namespace Game.HealthSystem
         {
             OnChanged?.Invoke();
         }
+        public float GetDamageAmount(DamageType type)
+        {
+            if (Logic == null)
+                return 0f;
 
+            for (int i = 0; i < Logic.Blocks.Count; i++)
+            {
+                if (Logic.Blocks[i].Type == type)
+                    return Logic.Blocks[i].Amount;
+            }
+
+            return 0f;
+        }
         private void HandleEmpty()
         {
             OnEmpty?.Invoke();
