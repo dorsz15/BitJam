@@ -437,12 +437,14 @@ public static class BoardGenerator
 
 public class CreateGridObjects : MonoBehaviour
 {
-    public static Transform SpawnParent { get; set; }
 
     public GameObject spikePrefab;
     public GameObject tailPrefab;
     public GameObject wallPrefab;
     public GameObject fearPrefab;
+    public GameObject startPrefab;
+    public GameObject resetGridObjectPrefab;
+    public static Transform SpawnParent;
 
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -450,13 +452,21 @@ public class CreateGridObjects : MonoBehaviour
     {
 
         int[,] board = BoardGenerator.Generate(width: 50, height: 10, maxRoutes: 4, maxRemaining: 2, tightenWallChance: 0.05); // 1–3 drogi
-        int[,] solve = BoardGenerator.GetPathMap(board);  
+        int[,] solve = BoardGenerator.GetPathMap(board);
 
 
-        for (int y = 0; y < board.GetLength(0); y++)
+        int width = board.GetLength(1);
+        int height = board.GetLength(0);
+
+        for (int y = 0; y < height; y++)
         {
-            for (int x = 0; x < board.GetLength(1); x++)
+            for (int x = 0; x < width; x++)
             {
+                bool isStartCell = (x == 0 && y == 0);
+                bool isEndCell = (x == width - 1 && y == height - 1);
+                if (isStartCell || isEndCell)
+                    continue;
+
                 if (board[y, x] == BoardGenerator.Wall)
                 {
                     Instantiate(wallPrefab, new Vector3(x - 25, 0f, y - 5), Quaternion.Euler(-90f, 0f, 0f), SpawnParent);
@@ -496,11 +506,5 @@ public class CreateGridObjects : MonoBehaviour
                 }
             }
         }
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
     }
 }
