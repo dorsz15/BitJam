@@ -110,7 +110,9 @@ MonoBehaviour:
   heightOffset: 0.5
   moveDuration: 0.15
   occupiedOffsets: []
+  logHealthOnMove: 0
+  playerHealth: {fileID: 0}
   damageType: 1
-  damageAmount: 10
+  damageAmount: 1
   cooldownSeconds: 0
   healInsteadOfDamage: 0
