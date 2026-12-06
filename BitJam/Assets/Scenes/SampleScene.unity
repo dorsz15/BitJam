@@ -209,6 +209,7 @@ GameObject:
   - component: {fileID: 330585544}
   - component: {fileID: 330585547}
   - component: {fileID: 330585548}
+  - component: {fileID: 330585549}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -357,6 +358,28 @@ MonoBehaviour:
   minDistance: 11
   maxDistance: 14
   zoomSensitivity: 2
+--- !u!114 &330585549
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 330585543}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 028dbb8aa39ebcc4fbfd77dad93ec18c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DeathCameraZoom
+  targetCamera: {fileID: 330585545}
+  targetCharacter: {fileID: 1306595523}
+  scriptsToDisableOnDeath: []
+  deathOffset: {x: 0, y: 1.4, z: -2.2}
+  lookAtTarget: 1
+  lookAtOffset: {x: 0, y: 0.5, z: 0}
+  zoomSpeed: 5
+  adjustFov: 0
+  deathFov: 42
+  fovSpeed: 5
 --- !u!1 &338015266
 GameObject:
   m_ObjectHideFlags: 0
@@ -1325,6 +1348,7 @@ GameObject:
   - component: {fileID: 1306595518}
   - component: {fileID: 1306595524}
   - component: {fileID: 1306595525}
+  - component: {fileID: 1306595526}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -1478,6 +1502,36 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Game.HealthSystem.PlayerHealth
   maxHealth: 100
+--- !u!114 &1306595526
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1306595517}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 44982db3e2c07ba44b729871ee46c0bf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerAnimationController
+  animator: {fileID: 1489861733}
+  playerHealth: {fileID: 1306595525}
+  playerMover: {fileID: 1306595518}
+  deathCameraZoom: {fileID: 330585549}
+  hitTriggerName: Hit
+  isDeadBoolName: IsDead
+  checkTotalHpThreshold: 0
+  totalHpBelowThreshold: 25
+  statusThresholds:
+  - label: 
+    damageType: 0
+    riseAboveThreshold: 20
+  - label: 
+    damageType: 0
+    riseAboveThreshold: 45
+  - label: 
+    damageType: 0
+    riseAboveThreshold: 70
 --- !u!1 &1374184689
 GameObject:
   m_ObjectHideFlags: 0
