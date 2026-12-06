@@ -44,7 +44,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0fe7f487ff0bc1449a046cd2327e2659, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Game.HealthSystem.PlayerHealthBarUI
-  maxHealth: 100
+  playerHealth: {fileID: 0}
+  fallbackMaxHealth: 100
   barContainer: {fileID: 0}
   blockPrefab: {fileID: 758342365366549102, guid: 1e4774720fcaa154da40ea21ea9c1154, type: 3}
-  healthyBarColor: {r: 0.2, g: 0.75, b: 0.35, a: 1}
+  healthyBarColor: {r: 0.48362407, g: 0.9858491, b: 0.74929076, a: 1}
+  fearColor: {r: 0.6453077, g: 0.32208967, b: 0.8867924, a: 1}
+  fatigueColor: {r: 0.17604129, g: 0.5968634, b: 0.8113208, a: 1}
+  injuryColor: {r: 0.8160377, g: 0.061587755, b: 0.2615559, a: 1}
