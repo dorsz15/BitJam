@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
-
 namespace Game.HealthSystem
 {
     public class PlayerHealthBarUI : MonoBehaviour
@@ -49,7 +48,7 @@ namespace Game.HealthSystem
             if (Keyboard.current.digit1Key.wasPressedThisFrame) _health.AddDamage(DamageType.Strach, 15f);
             if (Keyboard.current.digit2Key.wasPressedThisFrame) _health.AddDamage(DamageType.Zmęczenie, 10f);
             if (Keyboard.current.digit3Key.wasPressedThisFrame) _health.AddDamage(DamageType.Obrażenia, 12f);
-            if (Keyboard.current.rKey.wasPressedThisFrame) _health.HealAny(20f);
+
         }
 
         private void BindHealthSource()

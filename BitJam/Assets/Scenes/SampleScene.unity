@@ -1040,9 +1040,61 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 3353600873042447441, guid: d8f4fdc471a768143a19d9eda3bd6880, type: 3}
+      propertyPath: m_Color.b
+      value: 0.74929076
+      objectReference: {fileID: 0}
+    - target: {fileID: 3353600873042447441, guid: d8f4fdc471a768143a19d9eda3bd6880, type: 3}
+      propertyPath: m_Color.g
+      value: 0.9858491
+      objectReference: {fileID: 0}
+    - target: {fileID: 3353600873042447441, guid: d8f4fdc471a768143a19d9eda3bd6880, type: 3}
+      propertyPath: m_Color.r
+      value: 0.48362407
+      objectReference: {fileID: 0}
+    - target: {fileID: 3499484206948289298, guid: d8f4fdc471a768143a19d9eda3bd6880, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 300
+      objectReference: {fileID: 0}
+    - target: {fileID: 3499484206948289298, guid: d8f4fdc471a768143a19d9eda3bd6880, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 80
+      objectReference: {fileID: 0}
+    - target: {fileID: 4075108178891844273, guid: d8f4fdc471a768143a19d9eda3bd6880, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4075108178891844273, guid: d8f4fdc471a768143a19d9eda3bd6880, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Mode
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4075108178891844273, guid: d8f4fdc471a768143a19d9eda3bd6880, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 1306595526}
+    - target: {fileID: 4075108178891844273, guid: d8f4fdc471a768143a19d9eda3bd6880, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 4075108178891844273, guid: d8f4fdc471a768143a19d9eda3bd6880, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: TriggerRevive
+      objectReference: {fileID: 0}
+    - target: {fileID: 4075108178891844273, guid: d8f4fdc471a768143a19d9eda3bd6880, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: PlayerAnimationController, Assembly-CSharp
+      objectReference: {fileID: 0}
+    - target: {fileID: 4075108178891844273, guid: d8f4fdc471a768143a19d9eda3bd6880, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
+      value: UnityEngine.Object, UnityEngine
+      objectReference: {fileID: 0}
     - target: {fileID: 4717690612269008036, guid: d8f4fdc471a768143a19d9eda3bd6880, type: 3}
       propertyPath: m_Name
       value: Canvas
+      objectReference: {fileID: 0}
+    - target: {fileID: 5147993060766265899, guid: d8f4fdc471a768143a19d9eda3bd6880, type: 3}
+      propertyPath: m_text
+      value: Restart
       objectReference: {fileID: 0}
     - target: {fileID: 5815971897468806859, guid: d8f4fdc471a768143a19d9eda3bd6880, type: 3}
       propertyPath: m_Pivot.x
@@ -1139,6 +1191,10 @@ PrefabInstance:
     - target: {fileID: 6440626501535896641, guid: d8f4fdc471a768143a19d9eda3bd6880, type: 3}
       propertyPath: m_PlaneDistance
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6440626501535896641, guid: d8f4fdc471a768143a19d9eda3bd6880, type: 3}
+      propertyPath: m_AdditionalShaderChannelsFlag
+      value: 25
       objectReference: {fileID: 0}
     - target: {fileID: 9013290318029306112, guid: d8f4fdc471a768143a19d9eda3bd6880, type: 3}
       propertyPath: m_AnchorMax.x
@@ -1927,6 +1983,11 @@ RectTransform:
   m_AnchoredPosition: {x: -20, y: 200}
   m_SizeDelta: {x: 30, y: 30}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &1197184831 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 9185796961239313191, guid: d8f4fdc471a768143a19d9eda3bd6880, type: 3}
+  m_PrefabInstance: {fileID: 679911812}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1306595517
 GameObject:
   m_ObjectHideFlags: 0
@@ -1970,6 +2031,7 @@ MonoBehaviour:
   moveTriggerName: 
   rotateTowardsMoveDirection: 1
   turnSpeed: 15
+  moveSound: {fileID: 0}
 --- !u!136 &1306595520
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -2115,6 +2177,8 @@ MonoBehaviour:
   playerHealth: {fileID: 1306595525}
   playerMover: {fileID: 1306595518}
   gridCameraFollow: {fileID: 330585548}
+  RestartButton: {fileID: 1197184831}
+  ObjectRecreator: {fileID: 8391493487454170993}
   hitTriggerName: Hit
   isDeadBoolName: IsDead
   checkTotalHpThreshold: 0
@@ -3542,7 +3606,7 @@ MonoBehaviour:
   playerGridObject: {fileID: 1306595524}
   cameraFollow: {fileID: 330585548}
   playerHealth: {fileID: 1306595525}
-  levelText: {fileID: 1893971922}
+  levelText: {fileID: 0}
   levelPrefix: 'Level '
   startLevel: 1
   gridContainerName: GridObjects

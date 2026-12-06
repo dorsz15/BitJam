@@ -15,6 +15,8 @@ public class GridPlayerMover : MonoBehaviour
     [SerializeField] private bool rotateTowardsMoveDirection = false;
     [SerializeField, Min(1f)] private float turnSpeed = 15f;
 
+    [SerializeField] private AudioClip moveSound; // dźwięk ruchu postaci
+
     private Player _player;
     private int _isMovingHash;
     private int _moveXHash;
@@ -72,13 +74,18 @@ public class GridPlayerMover : MonoBehaviour
         int dz = 0;
 
         if (keyboard.wKey.wasPressedThisFrame || keyboard.upArrowKey.wasPressedThisFrame)
-            dz = 1;
+            {dz = 1;
+            SoundManager.Instance?.PlaySFX(moveSound);}
         else if (keyboard.sKey.wasPressedThisFrame || keyboard.downArrowKey.wasPressedThisFrame)
-            dz = -1;
+            {dz = -1;
+            SoundManager.Instance?.PlaySFX(moveSound);}
         else if (keyboard.dKey.wasPressedThisFrame || keyboard.rightArrowKey.wasPressedThisFrame)
-            dx = 1;
+           { dx = 1;
+            SoundManager.Instance?.PlaySFX(moveSound);}
         else if (keyboard.aKey.wasPressedThisFrame || keyboard.leftArrowKey.wasPressedThisFrame)
-            dx = -1;
+           { dx = -1;
+            SoundManager.Instance?.PlaySFX(moveSound);
+        }
 
         if (dx != 0 || dz != 0)
         {

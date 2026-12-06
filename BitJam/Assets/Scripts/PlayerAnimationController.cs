@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Game.HealthSystem;
+using JetBrains.Annotations;
 using UnityEngine;
 
 [DisallowMultipleComponent]
@@ -20,6 +21,8 @@ public class PlayerAnimationController : MonoBehaviour
     [SerializeField] private PlayerHealth playerHealth;
     [SerializeField] private GridPlayerMover playerMover;
     [SerializeField] private GridCameraFollow gridCameraFollow;
+    [SerializeField] private GameObject RestartButton;
+    [SerializeField] private RecreateGridObjects ObjectRecreator;
     [Header("Nazwy parametrów w Animatorze")]
     [SerializeField] private string hitTriggerName = "Hit";
     [SerializeField] private string isDeadBoolName = "IsDead";
@@ -72,6 +75,8 @@ public class PlayerAnimationController : MonoBehaviour
     {
         if (_subscribedHealth == null)
             TryBindHealth();
+
+        
     }
 
     private void TryBindHealth()
@@ -163,6 +168,10 @@ public class PlayerAnimationController : MonoBehaviour
         {
             animator.SetBool(_isDeadHash, true);
         }
+        if (RestartButton != null)
+    {
+        RestartButton.SetActive(true); // pokazujemy przycisk na Canvasie po śmierci gracza
+    }
 
         if (playerMover != null)
         {
@@ -173,6 +182,26 @@ public class PlayerAnimationController : MonoBehaviour
             Transform focusTarget = characterVisual != null ? characterVisual : transform;
             gridCameraFollow.StartDeathZoom(focusTarget);
         }
+
+
+    }
+    public void TriggerRevive()
+    {
+        _isDead = false;
+
+        if (animator != null && _isDeadHash != 0)
+        {
+            animator.SetBool(_isDeadHash, false);
+        }
+
+        if (playerMover != null)
+        {
+            playerMover.enabled = true;
+        }
+        ObjectRecreator.PlacePlayerOnGridStart();
+        RestartButton.SetActive(false); // ukrywamy przycisk na Canvasie po odrodzeniu gracza
+        gridCameraFollow.ResetDeathZoom();
+        playerHealth.ResetHealth(); // przywracamy pełne zdrowie gracza
     }
 
     private void CaptureSnapshot(out float totalHp, out Dictionary<DamageType, float> statuses)
