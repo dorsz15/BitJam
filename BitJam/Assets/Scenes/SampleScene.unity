@@ -1141,7 +1141,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1f7c1a3f0aa18dc4c931de8395e8e521, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Game.HealthSystem.PlayerHealth
-  maxHealth: 100
+  maxHealth: 200
 --- !u!114 &1306595526
 MonoBehaviour:
   m_ObjectHideFlags: 0

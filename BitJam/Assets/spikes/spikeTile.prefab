@@ -291,7 +291,7 @@ MonoBehaviour:
   heightOffset: 0.5
   moveDuration: 0.15
   occupiedOffsets: []
-  damageType: 1
+  damageType: 2
   damageAmount: 10
   cooldownSeconds: 0
   healInsteadOfDamage: 0
