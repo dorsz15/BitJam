@@ -406,6 +406,33 @@ public static class BoardGenerator
             (list[i], list[j]) = (list[j], list[i]);
         }
     }
+
+    /// <summary>
+    /// Zwraca tablicę 0/1 przedstawiającą najlepszą trasę przejścia planszy.
+    /// 1 = pole należące do trasy
+    /// 0 = pozostałe pola
+    /// </summary>
+    public static int[,] GetPathMap(int[,] board)
+    {
+        int height = board.GetLength(0);
+        int width = board.GetLength(1);
+
+        int[,] pathMap = new int[height, width];
+
+        int remaining = Evaluate(board, out List<(int y, int x)> path);
+
+        // Brak możliwej trasy
+        if (remaining <= 0)
+            return pathMap;
+
+        foreach (var (y, x) in path)
+        {
+            pathMap[y, x] = 1;
+        }
+
+        return pathMap;
+    }
+
 }
 
 public class CreateGridObjects : MonoBehaviour
@@ -421,7 +448,8 @@ public class CreateGridObjects : MonoBehaviour
     void Start()
     {
 
-        int[,] board = BoardGenerator.Generate(width: 30, height: 20, maxRoutes: 4, maxRemaining: 2, tightenWallChance: 0.05); // 1–3 drogi
+        int[,] board = BoardGenerator.Generate(width: 50, height: 10, maxRoutes: 4, maxRemaining: 2, tightenWallChance: 0.05); // 1–3 drogi
+        int[,] solve = BoardGenerator.GetPathMap(board);  
 
 
         for (int y = 0; y < board.GetLength(0); y++)
@@ -430,19 +458,40 @@ public class CreateGridObjects : MonoBehaviour
             {
                 if (board[y, x] == BoardGenerator.Wall)
                 {
-                    Instantiate(wallPrefab, new Vector3(x - 15, 0f, y - 10), Quaternion.Euler(-90f, 0f, 0f));
+                        Instantiate(wallPrefab, new Vector3(x - 25, 0f, y - 5), Quaternion.Euler(-90f, 0f, 0f));
                 }
                 else if (board[y, x] == BoardGenerator.Damage)
                 {
-                    Instantiate(spikePrefab, new Vector3(x - 15, 0f, y - 10), Quaternion.Euler(-90f, 0f, 0f));
+                    if (solve[y, x] == 1)
+                    {
+                        Instantiate(spikePrefab, new Vector3(x - 25, 0f, y - 5), Quaternion.Euler(-90f, 0f, 0f)).AddComponent<Glow>();
+                    }
+                    else
+                    {
+                        Instantiate(spikePrefab, new Vector3(x - 25, 0f, y - 5), Quaternion.Euler(-90f, 0f, 0f));
+                    }
                 }
                 else if (board[y, x] == BoardGenerator.Fear)
                 {
-                    Instantiate(fearPrefab, new Vector3(x - 15, 0f, y - 10), Quaternion.Euler(-90f, 0f, 0f));
+                    if (solve[y, x] == 1)
+                    {
+                        Instantiate(fearPrefab, new Vector3(x - 25, 0f, y - 5), Quaternion.Euler(-90f, 0f, 0f)).AddComponent<Glow>();
+                    }
+                    else
+                    {
+                        Instantiate(fearPrefab, new Vector3(x - 25, 0f, y - 5), Quaternion.Euler(-90f, 0f, 0f));
+                    }
                 }
                 else if (board[y, x] == BoardGenerator.Empty)
                 {
-                    Instantiate(tailPrefab, new Vector3(x - 15, 0f, y - 10), Quaternion.Euler(-90f, 0f, 0f));
+                    if (solve[y, x] == 1)
+                    {
+                        Instantiate(tailPrefab, new Vector3(x - 25, 0f, y - 5), Quaternion.Euler(-90f, 0f, 0f)).AddComponent<Glow>();
+                    }
+                    else
+                    {
+                        Instantiate(tailPrefab, new Vector3(x - 25, 0f, y - 5), Quaternion.Euler(-90f, 0f, 0f));
+                    }
                 }
             }
         }

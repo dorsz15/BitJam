@@ -19,7 +19,7 @@ public class PlayerAnimationController : MonoBehaviour
     [SerializeField] private Animator animator;
     [SerializeField] private PlayerHealth playerHealth;
     [SerializeField] private GridPlayerMover playerMover;
-    [SerializeField] private DeathCameraZoom deathCameraZoom;
+    [SerializeField] private GridCameraFollow gridCameraFollow;
     [Header("Nazwy parametrów w Animatorze")]
     [SerializeField] private string hitTriggerName = "Hit";
     [SerializeField] private string isDeadBoolName = "IsDead";
@@ -168,10 +168,10 @@ public class PlayerAnimationController : MonoBehaviour
         {
             playerMover.enabled = false;
         }
-        if (deathCameraZoom != null)
+        if (gridCameraFollow != null)
         {
             Transform focusTarget = characterVisual != null ? characterVisual : transform;
-            deathCameraZoom.BeginDeathZoom(focusTarget);
+            gridCameraFollow.StartDeathZoom(focusTarget);
         }
     }
 
